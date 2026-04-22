@@ -37,6 +37,11 @@ Run the preprocessing end-to-end:
 python src/preprocessing/run_all.py --cohort all
 ```
 
+Step 2 (embedding extraction) has both a local CLI and a Colab GPU notebook:
+
+- **Local:** `python src/embed_extraction.py all --tiles-dir tiles_clean --embeds-dir embeddings_20x_raw`
+- **Colab (GPU):** [`notebooks/embed_extraction_colab.ipynb`](notebooks/embed_extraction_colab.ipynb) — mounts Drive, copies `tiles_clean/` to local SSD, reads `HF_TOKEN` from Colab secrets, runs all 7 foundation models, writes `*_embeddings.npy` + `labels.npy` + `embedding_metadata.csv` back to Drive.
+
 ---
 
 ## Repo layout

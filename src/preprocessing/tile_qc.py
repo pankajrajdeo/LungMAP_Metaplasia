@@ -38,7 +38,11 @@ CLEAN_DIR = PROJECT_ROOT / "tiles_clean"
 # QC thresholds
 MIN_MEAN_PIXEL = 20       # reject black/out-of-bounds tiles
 MAX_MEAN_PIXEL = 230      # reject near-white glass/background
-MIN_TISSUE_FRAC = 0.50    # at least 50% tissue
+MIN_TISSUE_FRAC = 0.10    # ≥10% non-background pixels. Lowered from 0.50 —
+                          # airspace-dominated lung morphology (normal alveoli,
+                          # microscopic honeycombing) has ~15–25% solid-tissue
+                          # even on valid tiles. Must stay in sync with
+                          # tile_extraction.MIN_TISSUE_FRAC.
 MIN_LAPLACIAN_VAR = 10.0  # reject blurry tiles
 
 

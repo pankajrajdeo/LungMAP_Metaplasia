@@ -46,6 +46,13 @@ data/GSE250346/registered_tifs/*.tiff
 data/GSE250346/registered_tifs/*.tif.gz
 data/GSE250346/registered_tifs/*.tiff.gz
 
+# Derived image products under data/ (regenerated from source TIFFs + annotations)
+data/GSE250346/overlays/
+data/**/*.png
+data/**/*.jpg
+data/**/*.jpeg
+# …but keep any GeoJSON, CSV, JSON under data/ that is tracked (polygons, manifests).
+
 # Pipeline outputs (can be regenerated from code + raw data)
 tiles/
 tiles_clean/
@@ -54,6 +61,7 @@ embeddings*/
 models/
 outputs/
 logs/
+*.log
 *.pt
 *.pth
 *.ckpt

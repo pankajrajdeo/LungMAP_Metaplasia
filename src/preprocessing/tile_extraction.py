@@ -83,6 +83,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 from PIL import Image
+from shapely.affinity import translate
 from shapely.geometry import box, shape
 
 from sample_gsm_map import SAMPLES, SampleEntry, by_folder
@@ -99,7 +100,15 @@ TILES_DIR = PROJECT_ROOT / "tiles"
 
 TILE_SIZE = 448            # CONCH native; clean ×2 downsample to 224 for Virchow/Hopt/OpenM
 TARGET_MPP = 0.5           # µm/px. 20× — unanimous FM training MPP.
-MIN_TISSUE_FRAC = 0.50     # ≥50% non-background pixels
+MIN_TISSUE_FRAC = 0.10     # ≥10% non-background pixels inside the annotation.
+                           # Lowered from 0.50 because airspace-dominated morphology
+                           # (normal alveoli, microscopic honeycombing) has ~15–25%
+                           # solid-tissue fraction even on clearly valid tiles; a 0.50
+                           # cutoff silently eliminated the two preserved_alveoli-only
+                           # donors (VUHD038, VUHD113). The pathologist polygon is the
+                           # real tissue gate; this threshold now only rejects near-
+                           # pure-glass / TIFF-edge tiles, in line with
+                           # CLAM / HEST / HistoQC conventions.
 MIN_POLYGON_OVERLAP = 0.50 # ≥50% of tile area inside the polygon
                            # (relaxed from 0.6 because 448-tiles are 224 µm
                            # wide and the smallest metaplasia polygons are
@@ -228,7 +237,11 @@ def load_geojson_polygon(path: Path):
         geom = data["geometry"]
     else:
         geom = data
-    return shape(geom)
+    g = shape(geom)
+    if g.is_empty:
+        return g
+    # Repair self-intersections / ring issues from hand-drawn tools (Shapely).
+    return g.buffer(0)
 
 
 def is_tissue_tile(arr: np.ndarray, threshold: float = MIN_TISSUE_FRAC) -> bool:
@@ -237,6 +250,48 @@ def is_tissue_tile(arr: np.ndarray, threshold: float = MIN_TISSUE_FRAC) -> bool:
     else:
         background = arr > 220
     return (1.0 - background.sum() / background.size) >= threshold
+
+
+def tissue_ok_under_annotation(
+    arr: np.ndarray,
+    polygon,
+    x0: int,
+    y0: int,
+    threshold: float,
+) -> bool:
+    """True if enough non-bright pixels lie *inside the annotation* (tile ∩ polygon).
+
+    Full-tile ``is_tissue_tile`` penalizes pale alveolar polygons where much of the
+    square is lumen/outside annotation. Here we score tissue only on pixels whose
+    centers fall inside ``polygon`` clipped to this native-res tile ``[x0,y0)``.
+    Falls back to the full-tile rule if point-in-polygon is unavailable or too few
+    in-annotation pixels exist.
+    """
+    h, w = arr.shape[:2]
+    try:
+        from shapely import contains_xy
+    except ImportError:
+        return is_tissue_tile(arr, threshold=threshold)
+
+    tb = box(x0, y0, x0 + w, y0 + h)
+    clip = polygon.intersection(tb)
+    if clip.is_empty:
+        return False
+    clip = clip.buffer(0)
+    if clip.is_empty or not clip.is_valid:
+        return is_tissue_tile(arr, threshold=threshold)
+
+    local = translate(clip, xoff=-float(x0), yoff=-float(y0))
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    inside = contains_xy(local, xx, yy)
+    n_in = int(inside.sum())
+    if n_in < 64:
+        return is_tissue_tile(arr, threshold=threshold)
+
+    bg = np.all(arr > 220, axis=2)
+    tissue = ~bg
+    frac = float(tissue[inside].sum()) / float(n_in)
+    return frac >= threshold
 
 
 def find_registered_tif(entry: SampleEntry) -> Path | None:
@@ -282,10 +337,13 @@ def extract_tiles_from_polygon(
                 img = he.read_region(x, y, tile_native, tile_native)
             except ValueError:
                 continue
+            arr_nat = np.asarray(img)
+            if not tissue_ok_under_annotation(
+                arr_nat, polygon, x, y, min_tissue
+            ):
+                continue
             if tile_native != tile_size:
                 img = img.resize((tile_size, tile_size), Image.LANCZOS)
-            if not is_tissue_tile(np.asarray(img), threshold=min_tissue):
-                continue
             out.append((img, x, y, float(overlap)))
     return out
 

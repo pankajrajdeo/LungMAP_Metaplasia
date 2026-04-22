@@ -10,7 +10,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990540_VUHD116A_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990540_VUHD116A_registered_HE.tif",
       "gz_size_bytes": 183254572,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 712104224,
+      "gz_removed": true
     },
     {
       "folder": "VUHD116B",
@@ -22,7 +24,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990541_VUHD116B_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990541_VUHD116B_registered_HE.tif",
       "gz_size_bytes": 216679359,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 641987666,
+      "gz_removed": true
     },
     {
       "folder": "VUILD102LA",
@@ -34,7 +38,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990543_VUILD102LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990543_VUILD102LA_registered_HE.tif",
       "gz_size_bytes": 348510104,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1064741258,
+      "gz_removed": true
     },
     {
       "folder": "VUILD102MA",
@@ -46,7 +52,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990542_VUILD102MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990542_VUILD102MA_registered_HE.tif",
       "gz_size_bytes": 541931765,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1240423442,
+      "gz_removed": true
     },
     {
       "folder": "VUILD107MA",
@@ -58,7 +66,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990549_VUILD107MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990549_VUILD107MA_registered_HE.tif",
       "gz_size_bytes": 456656616,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1240487810,
+      "gz_removed": true
     },
     {
       "folder": "VUILD96LA",
@@ -70,7 +80,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990559_VUILD96LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990559_VUILD96LA_registered_HE.tif",
       "gz_size_bytes": 414811133,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1275381302,
+      "gz_removed": true
     },
     {
       "folder": "VUILD96MA",
@@ -82,7 +94,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990558_VUILD96MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990558_VUILD96MA_registered_HE.tif",
       "gz_size_bytes": 514514225,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1486220210,
+      "gz_removed": true
     },
     {
       "folder": "VUHD069",
@@ -94,7 +108,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990537_VUHD069_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990537_VUHD069_registered_HE.tif",
       "gz_size_bytes": 206141828,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 712651958,
+      "gz_removed": true
     },
     {
       "folder": "VUHD095",
@@ -106,7 +122,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990538_VUHD095_registered_HE.tiff.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990538_VUHD095_registered_HE.tiff",
       "gz_size_bytes": 106397819,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 535300961,
+      "gz_removed": true
     },
     {
       "folder": "VUHD113",
@@ -118,7 +136,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990539_VUHD113_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990539_VUHD113_registered_HE.tif",
       "gz_size_bytes": 216536918,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 888894140,
+      "gz_removed": true
     },
     {
       "folder": "VUILD104MA1",
@@ -130,7 +150,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990545_VUILD104MA1_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990545_VUILD104MA1_registered_HE.tif",
       "gz_size_bytes": 258016597,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 888842129,
+      "gz_removed": true
     },
     {
       "folder": "VUILD104MA2",
@@ -142,7 +164,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990544_VUILD104MA2_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990544_VUILD104MA2_registered_HE.tif",
       "gz_size_bytes": 331542863,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 958500229,
+      "gz_removed": true
     },
     {
       "folder": "VUILD105MA1",
@@ -154,7 +178,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990547_VUILD105MA1_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990547_VUILD105MA1_registered_HE.tif",
       "gz_size_bytes": 277301784,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 884250229,
+      "gz_removed": true
     },
     {
       "folder": "VUILD105MA2",
@@ -166,7 +192,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990546_VUILD105MA2_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990546_VUILD105MA2_registered_HE.tif",
       "gz_size_bytes": 275080202,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 852963395,
+      "gz_removed": true
     },
     {
       "folder": "VUILD48LA1",
@@ -178,7 +206,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990553_VUILD48LA1_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990553_VUILD48LA1_registered_HE.tif",
       "gz_size_bytes": 292333994,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1124967398,
+      "gz_removed": true
     },
     {
       "folder": "VUILD48LA2",
@@ -190,7 +220,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990552_VUILD48LA2_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990552_VUILD48LA2_registered_HE.tif",
       "gz_size_bytes": 255451235,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1064248646,
+      "gz_removed": true
     },
     {
       "folder": "THD0008",
@@ -202,7 +234,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990532_THD0008_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990532_THD0008_registered_HE.tif",
       "gz_size_bytes": 629226279,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 2227042190,
+      "gz_removed": true
     },
     {
       "folder": "VUILD106MA",
@@ -214,7 +248,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990548_VUILD106MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990548_VUILD106MA_registered_HE.tif",
       "gz_size_bytes": 1044195829,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 2821836758,
+      "gz_removed": true
     },
     {
       "folder": "VUILD110LA",
@@ -226,7 +262,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990550_VUILD110LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990550_VUILD110LA_registered_HE.tif",
       "gz_size_bytes": 879836770,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 2469949700,
+      "gz_removed": true
     },
     {
       "folder": "VUILD115MA",
@@ -238,7 +276,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990551_VUILD115MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990551_VUILD115MA_registered_HE.tif",
       "gz_size_bytes": 867675844,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 2540389214,
+      "gz_removed": true
     },
     {
       "folder": "THD0011",
@@ -250,7 +290,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990533_THD0011_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990533_THD0011_registered_HE.tif",
       "gz_size_bytes": 224822364,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 853666925,
+      "gz_removed": true
     },
     {
       "folder": "TILD117MF",
@@ -262,7 +304,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990534_TILD117MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990534_TILD117MA_registered_HE.tif",
       "gz_size_bytes": 366767416,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1064867714,
+      "gz_removed": true
     },
     {
       "folder": "TILD117LF",
@@ -274,7 +318,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990535_TILD117LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990535_TILD117LA_registered_HE.tif",
       "gz_size_bytes": 299781092,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 994415954,
+      "gz_removed": true
     },
     {
       "folder": "TILD175",
@@ -286,7 +332,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990536_TILD175MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990536_TILD175MA_registered_HE.tif",
       "gz_size_bytes": 269225395,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 853313492,
+      "gz_removed": true
     },
     {
       "folder": "VUILD78LF",
@@ -298,7 +346,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990555_VUILD78LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990555_VUILD78LA_registered_HE.tif",
       "gz_size_bytes": 263667673,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 994276709,
+      "gz_removed": true
     },
     {
       "folder": "VUILD78MF",
@@ -310,7 +360,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990554_VUILD78MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990554_VUILD78MA_registered_HE.tif",
       "gz_size_bytes": 272738910,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 853217186,
+      "gz_removed": true
     },
     {
       "folder": "VUILD91LF",
@@ -322,7 +374,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990557_VUILD91LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990557_VUILD91LA_registered_HE.tif",
       "gz_size_bytes": 180691510,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 535788542,
+      "gz_removed": true
     },
     {
       "folder": "VUILD91MF",
@@ -334,7 +388,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM7990556_VUILD91MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM7990556_VUILD91MA_registered_HE.tif",
       "gz_size_bytes": 272236774,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 853160870,
+      "gz_removed": true
     },
     {
       "folder": "TILD028LA",
@@ -354,7 +410,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505449_TILD049MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505449_TILD049MA_registered_HE.tif",
       "gz_size_bytes": 253834828,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 707448230,
+      "gz_removed": true
     },
     {
       "folder": "TILD080LA",
@@ -366,7 +424,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505450_TILD080LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505450_TILD080LA_registered_HE.tif",
       "gz_size_bytes": 538637419,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1324800230,
+      "gz_removed": true
     },
     {
       "folder": "TILD111LA",
@@ -378,7 +438,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505451_TILD111LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505451_TILD111LA_registered_HE.tif",
       "gz_size_bytes": 330285732,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 844800230,
+      "gz_removed": true
     },
     {
       "folder": "TILD113LA",
@@ -390,7 +452,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505452_TILD113LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505452_TILD113LA_registered_HE.tif",
       "gz_size_bytes": 451163233,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1082640230,
+      "gz_removed": true
     },
     {
       "folder": "TILD117MA2",
@@ -402,7 +466,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505453_TILD117MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505453_TILD117MA_registered_HE.tif",
       "gz_size_bytes": 554185568,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1267200230,
+      "gz_removed": true
     },
     {
       "folder": "TILD130LA",
@@ -414,7 +480,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505454_TILD130LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505454_TILD130LA_registered_HE.tif",
       "gz_size_bytes": 465483651,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1212557030,
+      "gz_removed": true
     },
     {
       "folder": "TILD167LA",
@@ -434,7 +502,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505456_TILD299MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505456_TILD299MA_registered_HE.tif",
       "gz_size_bytes": 433413483,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1036800230,
+      "gz_removed": true
     },
     {
       "folder": "TILD315MA",
@@ -446,7 +516,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505457_TILD315MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505457_TILD315MA_registered_HE.tif",
       "gz_size_bytes": 453749820,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1080000230,
+      "gz_removed": true
     },
     {
       "folder": "VUHD038",
@@ -458,7 +530,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505458_VUHD038_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505458_VUHD038_registered_HE.tif",
       "gz_size_bytes": 249070323,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 780720230,
+      "gz_removed": true
     },
     {
       "folder": "VUHD049",
@@ -478,7 +552,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505460_VUHD090_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505460_VUHD090_registered_HE.tif",
       "gz_size_bytes": 321167080,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 915840230,
+      "gz_removed": true
     },
     {
       "folder": "VUILD141MA",
@@ -490,7 +566,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505461_VUILD141MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505461_VUILD141MA_registered_HE.tif",
       "gz_size_bytes": 544308154,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1212557030,
+      "gz_removed": true
     },
     {
       "folder": "VUILD142MA",
@@ -502,7 +580,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505462_VUILD142MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505462_VUILD142MA_registered_HE.tif",
       "gz_size_bytes": 488389112,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1291272422,
+      "gz_removed": true
     },
     {
       "folder": "VUILD49LA",
@@ -514,7 +594,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505463_VUILD49LA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505463_VUILD49LA_registered_HE.tif",
       "gz_size_bytes": 432633669,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1104000230,
+      "gz_removed": true
     },
     {
       "folder": "VUILD58MA",
@@ -526,7 +608,9 @@
       "gz_path": "data/GSE250346/registered_tifs/GSM8505464_VUILD58MA_registered_HE.tif.gz",
       "tif_path": "data/GSE250346/registered_tifs/GSM8505464_VUILD58MA_registered_HE.tif",
       "gz_size_bytes": 572040207,
-      "action": "dry-run"
+      "action": "downloaded+decompressed",
+      "tif_bytes": 1382400230,
+      "gz_removed": true
     }
   ]
 }
