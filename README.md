@@ -1,0 +1,72 @@
+# LungMAP Metaplasia
+
+Tile-level classification of IPF histology patterns (fibrotic remodeling, airway
+epithelial remodeling, preserved alveoli, normal airway) from expert-annotated
+H&E whole-slide images, with downstream spatial validation against Xenium
+transcriptomics.
+
+**Cohort:** GSE250346 · 45 IPF donors · 712 pathologist polygons across 25
+tissue types → consolidated to 4 supervised classes · ~265 polygons in-class.
+
+**Input:** per-sample registered H&E TIFFs (one per donor, aligned to the
+pathologist GeoJSON pixel frame). 42/45 donors have a published registered
+TIFF on GEO; the remaining 3 TMA5 donors are flagged in
+`src/preprocessing/sample_gsm_map.py`.
+
+**Foundation models (frozen):** CONCH, CONCHv1.5, UNI2-h, Virchow2,
+OpenMidnight, Prov-GigaPath, H-optimus-1 — all trained at 0.5 µm/px (20×).
+
+---
+
+## Pipeline
+
+Source of truth: [`docs/7_Final_Execution_Plan.md`](docs/7_Final_Execution_Plan.md).
+
+```
+Step 0  src/preprocessing/download_registered_he.py  → per-sample TIFFs
+Step 1  src/preprocessing/tile_extraction.py         → 448×448 tiles @ 0.5 µm/px
+Step 2  src/embed_extraction.py                      → 7× FM embeddings
+Step 3  src/classifier_training.py                   → tile-level classifiers
+Step 4  evaluation (to be written)
+Step 5  spatial validation vs Xenium (to be written)
+```
+
+Run the preprocessing end-to-end:
+
+```bash
+python src/preprocessing/run_all.py --cohort all
+```
+
+---
+
+## Repo layout
+
+```
+docs/                   project plan, dataset docs, progress reports
+src/preprocessing/      Step 0 (download) + Step 1 (tiling) + QA overlays
+src/embed_extraction.py Step 2 (foundation model embeddings)
+src/classifier_training.py Step 3 (classifier head training)
+data/GSE250346/         annotations (GeoJSONs) + download manifest
+  └─ registered_tifs/   target dir for Step 0 (gitignored, ~30–60 GB when populated)
+```
+
+---
+
+## Data not in this repo
+
+The following are **not** committed (too large, or derivable):
+
+| Artifact | Size | How to get it |
+|---|---|---|
+| `cells_partitioned_by_annotation.csv` | 134 MB | GEO GSE250346 supplementary |
+| `IPFTMA[1-5].svs.tiff` | ~3–6 GB each | GEO GSE250346 supplementary |
+| Per-sample `*_registered_HE.tif` | ~500 MB × 42 | `python src/preprocessing/download_registered_he.py` |
+| Xenium spatial data (IPF/BPD) | — | cluster / GEO |
+| Tiles, embeddings, classifier checkpoints | — | regenerate via `src/` scripts |
+
+---
+
+## Status
+
+Ready to execute Phases 0–2. Gated access still pending for some HuggingFace
+foundation model repos (see plan doc, risk register).

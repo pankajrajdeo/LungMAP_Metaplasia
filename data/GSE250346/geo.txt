@@ -1,0 +1,138 @@
+NCBI Logo	
+GEO Logo	
+		
+		
+GEO Publications
+FAQ
+MIAME
+Email GEO
+
+		
+	
+   NCBI > GEO > Accession DisplayHelp	Not logged in | LoginHelp
+
+		
+	
+ 	
+ 
+Scope: 
+Self
+   Format: 
+HTML
+   Amount: 
+Quick
+  GEO accession: 
+GSE250346
+  	Go
+Series GSE250346		Query DataSets for GSE250346
+Status	Public on Jun 04, 2024
+Title	Image-based spatial transcriptomics identifies molecular niche dysregulation associated with distal lung remodeling in pulmonary fibrosis [Xenium]
+Organism	Homo sapiens
+Experiment type	Other
+Summary	Large-scale changes in the structure and cellular makeup of the distal lung are a hallmark of pulmonary fibrosis (PF), but the spatial contexts that contribute to disease pathogenesis have remained uncertain. Using image-based spatial transcriptomics, we analyzed the gene expression of 1.6 million cells from 35 unique lungs. Through complementary cell-based and innovative cell-agnostic analyses, we characterized the localization of PF-emergent cell types, established the cellular and molecular basis of classical PF histopathologic features and identified a diversity of distinct molecularly defined spatial niches in control and PF lungs. Using machine learning and trajectory analysis to segment and rank airspaces on a gradient of remodeling severity, we identified compositional and molecular changes associated with progressive distal lung pathology, beginning with alveolar epithelial dysregulation and culminating with changes in macrophage polarization. Together, these results provide a unique, spatially resolved view of PF and establish methods that could be applied to other spatial transcriptomic studies.
+ 	
+Overall design	Sample names were generated based on their collection site (Vanderbilt University-'VU'; Translational Genomics Research Institute-'T'), disease status (healthy donor-'HD'; interstitial lung disease-'ILD'), unique number assigned to the patient and where applicable, whether the sample was taken from a 'less affected' or 'more affected' tissue section as determined by percent pathology scores. Replicate healthy samples were labeled 'A' and 'B' to distinguish (for example, VUHD116A and VUHD116B), and replicate disease samples with the same 'less affected' or 'more affected' designation were labeled '1' and '2' (for example, VUILD105MA1 and VUILD105MA2).
+
+UPDATE [May-08-2025]:
+- GSM7990534_output-XETG00048__0003400__TILD117MA__20230313__191400_transcripts.csv.gz
+was replaced by
+GSM7990534_output-XETG00048__0003400__TILD117MA1__20230313__191400_transcripts.csv.gz
+- GSM8505453_TILD117MA_transcripts.csv.gz
+was replaced by
+GSM8505453_TILD117MA2_transcripts.csv.gz
+
+UPDATE [June-06-2025]: The processed data were updated.
+ 	
+Contributor(s)	Vannan A, Lyu R, Williams AL, Negretti NM, Mee ED, Hirsh J, Hirsh S, Nichols DS, Taylor CJ, Polosukhin VV, McCall AS, Gokey JJ, Shim H, Ware LB, Bacchetta MJ, Shaver CM, Blackwell TS, Sucre JM, Kropski JA, McCarthy DJ, Banovich NE
+Citation(s)	
+Vannan A, Lyu R, Williams AL, Negretti NM et al. Image-based spatial transcriptomics identifies molecular niche dysregulation associated with distal lung remodeling in pulmonary fibrosis. bioRxiv 2023 Dec 17. PMID: 38168317
+Vannan A, Lyu R, Williams AL, Negretti NM et al. Spatial transcriptomics identifies molecular niche dysregulation associated with distal lung remodeling in pulmonary fibrosis. Nat Genet 2025 Mar;57(3):647-658. PMID: 39901013
+Lyu R, Vannan A, Kropski JA, Banovich NE et al. SpatialRNA: a Python package for easy application of Graph Neural Network models on single-molecule spatial transcriptomics dataset. Bioinformatics 2026 Jan 2;42(1). PMID: 41390915
+Submission date	Dec 15, 2023
+Last update date	Feb 24, 2026
+Contact name	Nicholas Banovich
+E-mail(s)	nbanovich@tgen.org
+Phone	602-343-8432
+Organization name	TGen - Translational Genomics Research Institute
+Department	Integrated Cancer Genomics
+Lab	Banovich Lab
+Street address	445 North Fifth Street
+City	Phoenix
+State/province	AZ
+ZIP/Postal code	85004
+Country	USA
+ 	
+Platforms (1)	
+GPL33762	Xenium In Situ Analyzer: Homo sapiens
+Samples (45)
+Less... Less...           
+GSM7990532	THD0008_Control_TMA3-Run2_5mm
+GSM7990533	THD0011_Control_TMA4-Run2_3mm
+GSM7990534	TILD117_More-affected_TMA4-Run2_3mm
+GSM7990535	TILD117_Less-affected_TMA4-Run2_3mm
+GSM7990536	TILD175_More-affected_TMA4-Run2_3mm
+GSM7990537	VUHD069_Control_TMA2-Run1_3mm
+GSM7990538	VUHD095_Control_TMA2-Run1_3mm
+GSM7990539	VUHD113_Control_TMA2-Run1_3mm
+GSM7990540	VUHD116A_Control_TMA1-Run1_3mm
+GSM7990541	VUHD116B_Control_TMA1-Run1_3mm
+GSM7990542	VUILD102_More-affected_TMA1-Run1_3mm
+GSM7990543	VUILD102_Less-affected_TMA1-Run1_3mm
+GSM7990544	VUILD104-2_More-affected_TMA2-Run1_3mm
+GSM7990545	VUILD104-1_More-affected_TMA2-Run1_3mm
+GSM7990546	VUILD105-2_More-affected_TMA2-Run1_3mm
+GSM7990547	VUILD105-1_More-affected_TMA2-Run1_3mm
+GSM7990548	VUILD106_More-affected_TMA3-Run1_5mm
+GSM7990549	VUILD107_More-affected_TMA1-Run1_3mm
+GSM7990550	VUILD110_Less-affected_TMA3-Run2_5mm
+GSM7990551	VUILD115_More-affected_TMA3-Run2_5mm
+GSM7990552	VUILD48-2_Less-affected_TMA2-Run1_3mm
+GSM7990553	VUILD48-1_Less-affected_TMA2-Run1_3mm
+GSM7990554	VUILD78_More-affected_TMA4-Run2_3mm
+GSM7990555	VUILD78_Less-affected_TMA4-Run2_3mm
+GSM7990556	VUILD91_More-affected_TMA4-Run2_3mm
+GSM7990557	VUILD91_Less-affected_TMA4-Run2_3mm
+GSM7990558	VUILD96_More-affected_TMA1-Run1_3mm
+GSM7990559	VUILD96_Less-affected_TMA1-Run1_3mm
+GSM8505448	TILD028_Less-affected_TMA5-Run1_3mm
+GSM8505449	TILD049_More-affected_TMA5-Run1_3mm
+GSM8505450	TILD080_Less-affected_TMA5-Run1_3mm
+GSM8505451	TILD111_Less-affected_TMA5-Run1_3mm
+GSM8505452	TILD113_Less-affected_TMA5-Run1_3mm
+GSM8505453	TILD117_More-affected_TMA5-Run1_3mm
+GSM8505454	TILD130_Less-affected_TMA5-Run1_3mm
+GSM8505455	TILD167_Less-affected_TMA5-Run1_3mm
+GSM8505456	TILD299_More-affected_TMA5-Run1_3mm
+GSM8505457	TILD315_More-affected_TMA5-Run1_3mm
+GSM8505458	VUHD038_Unaffected_TMA5-Run1_3mm
+GSM8505459	VUHD049_Unaffected_TMA5-Run1_3mm
+GSM8505460	VUHD090_Unaffected_TMA5-Run1_3mm
+GSM8505461	VUILD141_More-affected_TMA5-Run1_3mm
+GSM8505462	VUILD142_More-affected_TMA5-Run1_3mm
+GSM8505463	VUILD49_Less-affected_TMA5-Run1_3mm
+GSM8505464	VUILD58_More-affected_TMA5-Run1_3mm
+This SubSeries is part of SuperSeries:
+GSE276945	Image-based spatial transcriptomics identifies molecular niche dysregulation associated with distal lung remodeling in pulmonary fibrosis
+Relations
+BioProject	PRJNA1056041
+
+Download family	Format
+SOFT formatted family file(s)	SOFTHelp
+MINiML formatted family file(s)	MINiMLHelp
+Series Matrix File(s)	TXTHelp
+
+Supplementary file	Size	Download	File type/resource
+GSE250346_HE_annotations.tar.gz	27.0 Mb	(ftp)(http)	TAR
+GSE250346_IPFTMA1.svs.tiff.gz	70.6 Mb	(ftp)(http)	TIFF
+GSE250346_IPFTMA2.svs.tiff.gz	50.0 Mb	(ftp)(http)	TIFF
+GSE250346_IPFTMA3.svs.tiff.gz	81.5 Mb	(ftp)(http)	TIFF
+GSE250346_IPFTMA4.svs.tiff.gz	61.7 Mb	(ftp)(http)	TIFF
+GSE250346_IPFTMA5.svs.tiff.gz	210.9 Mb	(ftp)(http)	TIFF
+GSE250346_IPFTMA5.tar.gz	44.5 Gb	(ftp)(http)	TAR
+GSE250346_RAW.tar	163.7 Gb	(http)(custom)	TAR (of CSV, NPY, TAR, TIFF)
+GSE250346_RDS_README.txt	5.1 Kb	(ftp)(http)	TXT
+GSE250346_Seurat_GSE250346_CORRECTED_SEE_RDS_README_082024.rds	967.3 Mb	(ftp)(http)	RDS
+GSE250346_output-XETG00048__0003789__VUILD104MA2VUILD48LA1VUILD105MA1__20230308__003731.tar.gz	6.1 Gb	(ftp)(http)	TAR
+GSE250346_output-XETG00048__0003789__VUILD104MA2VUILD48LA1VUILD105MA1__20230308__003731_transcripts.csv.gz	738.5 Mb	(ftp)(http)	CSV
+GSE250346_remove_coordinates_VUILD105MA1.csv.gz	109 b	(ftp)(http)	CSV
+GSE250346_remove_nuclei_VUILD105MA1.csv.gz	2.1 Kb	(ftp)(http)	CSV

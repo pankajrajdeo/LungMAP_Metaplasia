@@ -1,0 +1,69 @@
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Secrets / credentials ---
+.env
+.env.*
+*.env
+hf_token*
+.hf_token
+*credentials*
+*.pem
+
+# --- Large / generated data (never commit) ---
+# Raw slides and their compressed archives
+*.svs
+*.ndpi
+*.tif
+*.tiff
+*.tif.gz
+*.tiff.gz
+*.gz
+
+# Cells-to-annotation CSV (134 MB — exceeds GitHub 100 MB hard limit)
+data/GSE250346/GSE250346_HE_annotations/cells_partitioned_by_annotation.csv
+
+# Downloaded per-sample registered H&E TIFFs (Step 0 output, ~30–60 GB)
+data/GSE250346/registered_tifs/*.tif
+data/GSE250346/registered_tifs/*.tiff
+data/GSE250346/registered_tifs/*.tif.gz
+data/GSE250346/registered_tifs/*.tiff.gz
+
+# Pipeline outputs (can be regenerated from code + raw data)
+tiles/
+tiles_clean/
+tiles_normalized/
+embeddings*/
+models/
+outputs/
+logs/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# --- Tooling / vendored third-party (tracked separately or not needed) ---
+node_modules/
+pptx-skill/
+Path2Mech/
+
+# --- Jupyter / notebooks ---
+*.ipynb_checkpoints

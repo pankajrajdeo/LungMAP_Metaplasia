@@ -1,0 +1,466 @@
+# LungMAP Metaplasia — Final Execution Plan
+
+> **Date:** April 14, 2026 · **Last updated:** April 21, 2026 (coordinate-frame correction)
+> **Author:** Pankaj Rajdeo (CCHMC, Salomonis Lab)
+> **PI:** Nathan Salomonis
+> **Next milestone:** April 26, 2026 (LungMAP Group 1 meeting)
+> **Status:** READY TO EXECUTE (with Phase 0 now prepended)
+
+This document consolidates all prior planning (docs 1–6) into a single, actionable execution plan. No more planning. Build.
+
+---
+
+## ⚠️ Coordinate-frame correction (Apr 21, 2026)
+
+An earlier version of this plan ran tile extraction directly on the multi-sample TMA slides (`IPFTMA{n}.svs.tiff`). The pathologist GeoJSON polygons are in the **per-sample registered H&E pixel frame** (one image per donor), not the TMA frame, so every tile cropped under that approach was silently misaligned.
+
+**Fix (now baked into the pipeline):**
+
+1. A new **Step 0** downloads each donor's `GSM{#}_{sample}_registered_HE.tif(f)` from GEO into `data/GSE250346/registered_tifs/`.
+2. `src/preprocessing/tile_extraction.py` reads those per-sample TIFFs (via `tifffile`, supports both pyramidal and non-pyramidal files) instead of the TMA SVS.
+3. `src/preprocessing/overlay_remodeled_epithelium.py` draws polygons on the per-sample TIFFs.
+4. **3 TMA5 donors** (`TILD028LA`, `TILD167LA`, `VUHD049`) have no registered TIFF published on GEO and are skipped by the downloader; if we need them later, crop from the TMA is still an option but requires manual registration.
+
+The 5 `IPFTMA{n}.svs.tiff` files are kept for TMA-level visualization only — they are **not inputs to training** anymore.
+
+---
+
+## One-Sentence Summary
+
+Train tile-level classifiers on a consolidated subset of expert-annotated IPF polygons (45 donors · 712 polygons · ~265 polygons in 4 supervised classes) using per-sample registered H&E TIFFs and 7 frozen pathology foundation models, then validate detections against Xenium spatial transcriptomics from the same pixel frame.
+
+---
+
+## What You Have Right Now
+
+| Asset | Location | Status |
+|---|---|---|
+| 5 IPF TMA H&E images (visualization only) | `data/GSE250346/IPFTMA[1-5].svs.tiff` | ✅ Downloaded |
+| **Per-sample registered H&E TIFFs** (primary input) | `data/GSE250346/registered_tifs/GSM*_*_registered_HE.tif[f]` | ⬜ Fetched by Step 0 (`download_registered_he.py`) — **42/45 available on GEO** |
+| 712 pathologist polygons (25 tissue types) across 45 donor folders | `data/GSE250346/GSE250346_HE_annotations/` | ✅ Downloaded |
+| Sample ↔ GSM ↔ registered-HE filename map | `src/preprocessing/sample_gsm_map.py` | ✅ New |
+| 790,935-row cell-to-annotation mapping | `cells_partitioned_by_annotation.csv` | ✅ Downloaded |
+| 2 BPD TMA H&E images | `data/GSE297945/PedTMA1_[A1,B1].svs` | ✅ Downloaded |
+| BPD lasso files (core boundaries, NOT annotations) | `data/GSE297945/lasso_files/` | ✅ Downloaded |
+| Xenium spatial data (IPF) | On cluster or GEO | ⬜ Need to locate |
+| Xenium spatial data (BPD) | `/data/salomonis2/.../GSE297945_BPD_Xenium` | ✅ On cluster |
+| Path2Mech prototype | `Path2Mech/` | ✅ Built (needs real data) |
+
+### The annotations in detail
+
+Your training signal comes from the IPF pathologist polygons. The current consolidation (see `docs/IPF_Dataset_Available_Assets_and_Label_Consolidation.md` for the full table):
+
+| Consolidated class | Original labels merged | Cells in annotated regions |
+|---|---|---|
+| `normal_airway` | small_airway + large_airway | 53,489 |
+| `preserved_alveoli` | normal_alveoli + minimally_remodeled_alveoli | 211,590 |
+| `fibrotic_remodeling` | fibrosis + severe_fibrosis + fibroblastic_focus | 213,809 |
+| `airway_epithelial_remodeling` | remodeled_epithelium + goblet_cell_metaplasia + microscopic_honeycombing | 98,786 |
+| *(17 other labels)* | artery, venule, emphysema, mixed_inflammation, TLS, granuloma, advanced_remodeling, hyperplastic_aec, … | excluded from supervised v1 |
+
+> [!WARNING]
+> **Effective sample size ≠ cell count.** `remodeled_epithelium` contributes 51,957 cells but only ~9 independent polygons from a limited number of donors. Statistical power is driven by polygon/donor count, not cell count. Report metrics with donor-level uncertainty.
+
+> **No `squamous_metaplasia` label exists.** `goblet_cell_metaplasia` (2 polygons) + `remodeled_epithelium` (9 polygons) + `microscopic_honeycombing` (bronchiolar-lined honeycomb cysts) are merged into a single **`airway_epithelial_remodeling`** class. Squamous sub-classification remains a pathologist review question (doc 5).
+
+### Realistic first classifier target
+
+**4 classes** — what the annotations actually support:
+
+| Class | Source labels | Expected tile yield |
+|---|---|---|
+| `normal_airway` | small_airway + large_airway | High |
+| `preserved_alveoli` | normal_alveoli + minimally_remodeled_alveoli | Very high |
+| `fibrotic_remodeling` | fibrosis + severe_fibrosis + fibroblastic_focus | Very high |
+| `airway_epithelial_remodeling` | remodeled_epithelium + goblet_cell_metaplasia + microscopic_honeycombing | Medium (⚠️ few polygons) |
+
+This is NOT "metaplasia detection" yet. It is **remodeling-state classification**. Squamous metaplasia detection requires the pathologist to sub-label the `airway_epithelial_remodeling` regions first.
+
+---
+
+## Foundation Models (4 core + 3 extended)
+
+7 models in total: 4 core (CONCH, UNI2-h, Virchow2, OpenMidnight) + 3 extended (CONCHv1.5, Prov-GigaPath, H-optimus-1). All seven were trained at **0.5 µm/px (20× equivalent)** with 224–256 px tiles — see the per-model table.
+
+| Model | Role | Params | Embed dim | Access |
+|---|---|---|---|---|
+| **CONCH** | Zero-shot baseline + supervised | 86M | 512 | Gated |
+| **CONCHv1.5** | Updated VLM encoder (ViT-L) | ~307M | 1024 | Gated |
+| **UNI2-h** | Lead supervised encoder | 681M | 1536 | Gated |
+| **Virchow2** | Independent comparison | 632M | 2560 | Gated |
+| **OpenMidnight** | Open reproducibility baseline | 1.1B | 1536 | Open |
+| **Prov-GigaPath** | Community hospital data (Nature 2024) | 1.1B | 1536 | Gated |
+| **H-optimus-1** | Third independent lab (Bioptimus) | 1.1B | 1536 | Gated |
+
+Full justification: [6_Foundation_Model_Comparison.md](file:///Users/rajlq7/Desktop/PhD_Projects_Oct_2025/LungMAP_Metaplasia/docs/6_Foundation_Model_Comparison.md)
+
+---
+
+## The Pipeline — 6 Steps
+
+```
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │                            THE PIPELINE                                  │
+  │                                                                          │
+  │  STEP 0: DOWNLOAD ─→ STEP 1: TILE ─→ STEP 2: EMBED ─→ STEP 3: TRAIN ─→ │
+  │                                                                          │
+  │  ─→ STEP 4: EVALUATE ─→ STEP 5: VALIDATE (Xenium)                       │
+  └──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Step 0: Download Per-Sample Registered H&E TIFFs
+
+**Input:** `src/preprocessing/sample_gsm_map.py` (45 donor folders ↔ GSM IDs)
+**Output:** `data/GSE250346/registered_tifs/GSM{#}_{sample}_registered_HE.tif[f]` (+ `download_manifest.json`)
+
+```
+  python src/preprocessing/download_registered_he.py [--cohort all|supervised]
+                                                     [--samples VUILD96MA,...]
+                                                     [--dry-run] [--remove-gz]
+```
+
+**What it does:**
+- For every donor in the chosen cohort, resolve the GEO FTP supplementary URL (falling back from explicit filename candidates to a regex-listed directory scrape, since TMA4 folders use `MF/LF` while GEO filenames use `MA/LA`, and some files use `.tiff.gz` instead of `.tif.gz`).
+- Stream-download with a progress bar, then `gzip`-decompress into place.
+- Emit `download_manifest.json` recording the exact URL, local path, and outcome per sample.
+
+**Cohort flag:**
+- `all` (default): every annotation folder (45 donors). The 3 TMA5 donors whose registered H&E is not published on GEO (`TILD028LA`, `TILD167LA`, `VUHD049`) are recorded as `action: "unavailable"` in the manifest rather than logged as a failure, and are transparently skipped by Step 1.
+- `supervised`: donors whose polygons contain ≥1 label in `LABEL_MAP`. On this cohort this is also 45 — every donor has at least one supervised polygon — so the two modes produce identical download lists today. `supervised` only differs if future label changes drop donors.
+
+**Disk budget:** 42 donors × ~300 MB–1.5 GB (gzip) → ~30–60 GB on disk. Use `--remove-gz` after decompression if tight.
+
+### Step 1: Tile Extraction (per-sample, coordinate-frame-correct)
+
+**Input:** `data/GSE250346/registered_tifs/*.tif[f]` + GeoJSON polygons
+**Output:** Labeled tile dataset under `tiles/`
+
+```
+  python src/preprocessing/tile_extraction.py [--samples VUILD96MA,...]
+                                              [--out-dir tiles]
+```
+
+**What it does — for each donor:**
+1. Locate `GSM{#}_{sample_alias}_registered_HE.tif[f]` (handles both `.tif`/`.tiff`).
+2. Open with `tifffile` (memmap when uncompressed, full-load otherwise) — single code path for both pyramidal and non-pyramidal TIFFs.
+3. Read `microns-per-pixel` from the TIFF tags when available (defaults to 0.2125 µm/px, the Xenium-registered resolution).
+4. Compute the native tile side = `TILE_SIZE × TARGET_MPP / native_mpp` (at defaults: `448 × 0.5 / 0.2125 ≈ 1054` native px → LANCZOS-resized to 448×448 output). Iterate a non-overlapping grid over the polygon's bounding box; keep tiles with ≥50% polygon overlap and ≥50% tissue fraction.
+5. Write `tiles/<class>/TMA{n}_<donor>_<label>_<geojson-stem>_tile_<i>.png` + a unified `tiles/metadata.csv` (tile_id, class, donor, gsm, tma, annotation_file, x, y, native_mpp, polygon_overlap, filepath).
+
+```
+  tiles/
+  ├── airway_epithelial_remodeling/
+  │   ├── TMA1_VUILD96MA_remodeled_epithelium_remodeled_epithelium_1_tile_0.png
+  │   └── ...
+  ├── fibrotic_remodeling/
+  ├── normal_airway/
+  └── preserved_alveoli/
+```
+
+**Key decisions (evidence-based against the 7 benchmark FMs' primary sources):**
+
+- **Magnification — `TARGET_MPP = 0.5 µm/px` (~20×).** Unanimous across CONCH / CONCHv1.5 / UNI2-h / Virchow2 / Prov-GigaPath / H-optimus-1 / OpenMidnight per their HF cards and papers. The Xenium-registered H&E is at 0.2125 µm/px, so Step 1 downsamples ×2.35 before writing.
+- **Tile size — `TILE_SIZE = 448` px.** This is CONCH's native input and the **largest** native input across the 7 models. Each model downsamples from 448 to its native size at embed time via LANCZOS — we never upsample, so no information is fabricated. Extracting at 256 and upscaling to 448 for CONCH would destroy the VLM zero-shot alignment the paper story depends on.
+  - CONCH / CONCHv1.5: 448 → 448 (identity)
+  - UNI2-h / Prov-GigaPath: 448 → 256 (LANCZOS 1.75×)
+  - Virchow2 / H-optimus-1 / OpenMidnight: 448 → 224 (LANCZOS 2.0×, clean)
+- **FOV per tile — 448 × 0.5 = 224 µm.** Fits whole airway cross-sections and honeycomb cysts (200–500 µm) without cropping them; still fine enough that CONCH can resolve goblet/squamous cell morphology for zero-shot text queries.
+- **Sampling:** Non-overlapping grid (no tile double-counting).
+- **Quality gates:** ≥50% tissue fraction *and* ≥50% polygon overlap. The overlap gate is **relaxed from 0.6 to 0.5** because 448-tiles span 224 µm while the smallest metaplasia polygons (`goblet_cell_metaplasia`, 2 polygons) are only ~290 µm across — a 60% gate rejects every tile in them. 50% still guarantees the majority of tile content is the labeled class. `--min-overlap` is CLI-configurable; drop to ~0.3 only if even the relaxed default yields <30 tiles/donor for the rare class.
+- **No unannotated-tissue class.** Unlabelled regions would be a noisy garbage bucket.
+- **Label consolidation** — see table above.
+
+### Step 2: Embedding Extraction
+
+**Input:** All labeled tiles from Step 1
+**Output:** 4 embedding matrices (one per model)
+
+```python
+# Pseudocode — same for all 4 models
+for model in [CONCH, UNI2h, Virchow2, OpenMidnight]:
+    embeddings = []
+    for tile in all_tiles:
+        img = preprocess(tile, model.input_size)  # resize/normalize
+        emb = model.encode(img)                    # frozen forward pass
+        embeddings.append(emb)
+    save(f"embeddings_{model.name}.npy", embeddings)
+    save(f"labels.npy", all_labels)
+```
+
+**Per-model specifics (all trained at 0.5 µm/px — same as our tiles; resize from the stored 448×448):**
+
+| Model | Native input | Resize factor from 448 | Preprocessing | Output dim | Notes |
+|---|---|---|---|---|---|
+| CONCH | 448×448 | 1.00× (identity) | CONCH transforms | 512 | Also extract text embeddings for zero-shot — keep at native 448 |
+| CONCHv1.5 | 448×448 | 1.00× (identity) | CONCH transforms | 1024 | Updated VLM encoder |
+| UNI2-h | 256×256 | 1.75× LANCZOS | DINOv2 transforms | 1536 | Use [CLS] token |
+| Prov-GigaPath | 256×256 | 1.75× LANCZOS | GigaPath transforms | 1536 | Native 256 input |
+| Virchow2 | 224×224 | 2.00× LANCZOS | DINOv2 transforms | 2560 (CLS+mean concat) | Multi-magnification trained |
+| H-optimus-1 | 224×224 | 2.00× LANCZOS | DINOv2 transforms | 1536 | Bioptimus |
+| OpenMidnight | 224×224 | 2.00× LANCZOS | DINOv2 transforms | 1536 | [CLS] token; open access |
+
+**GPU requirements:** Single A100 (40GB). Batch inference, ~5-10 min per model for a few thousand tiles. No training of the foundation model itself.
+
+### Step 3: Classifier Training
+
+**Input:** Embedding matrices + labels
+**Output:** Trained classifiers (one per model)
+
+```
+  For each model's embeddings:
+    1. Split by DONOR (not by tile) — prevents data leakage
+       - Training: ~70% of donors
+       - Validation: ~15% of donors
+       - Test: ~15% of donors
+       
+    2. Train classifier on frozen embeddings:
+       - Primary: Logistic Regression (sklearn)
+       - Secondary: Small MLP (2-layer, 256 hidden units)
+       
+    3. Class imbalance handling:
+       - Use class weights inversely proportional to frequency
+       - OR oversample minority classes (goblet_cell_metaplasia has only 1,650 cells)
+```
+
+**Critical rule:** DONOR-held-out splits. Tiles from the same patient must all be in the same split. No tile-level random splitting.
+
+### Step 4: Evaluation
+
+**Input:** Test-set predictions
+**Output:** Per-class metrics, comparison table
+
+```
+  For each model:
+    - Balanced accuracy
+    - Per-class F1 score
+    - Per-class AUROC
+    - Confusion matrix
+    
+  CONCH bonus:
+    - Zero-shot accuracy (text queries, no training)
+    - Compare zero-shot vs. linear probe
+```
+
+**Zero-shot text queries for CONCH:**
+
+| Query text | Expected match |
+|---|---|
+| "squamous metaplasia" | remodeled_epithelium, goblet_cell_metaplasia tiles |
+| "goblet cell metaplasia" | goblet_cell_metaplasia tiles |
+| "remodeled epithelium" | remodeled_epithelium tiles |
+| "fibrotic tissue" | fibrosis tiles |
+| "normal alveolar tissue" | normal_alveoli tiles |
+| "normal airway epithelium" | normal_airway tiles |
+
+**Paper results table:**
+
+| Model | Mode | Balanced Acc | F1 (remod_epi) | F1 (fibrosis) | F1 (normal) | AUROC |
+|---|---|---|---|---|---|---|
+| CONCH | Zero-shot | ... | ... | ... | ... | ... |
+| CONCH | Linear probe | ... | ... | ... | ... | ... |
+| UNI2-h | Linear probe | ... | ... | ... | ... | ... |
+| Virchow2 | Linear probe | ... | ... | ... | ... | ... |
+| OpenMidnight | Linear probe | ... | ... | ... | ... | ... |
+
+### Step 5: Spatial Cross-Validation (Xenium)
+
+**Input:** Best model's tile-level predictions (in per-sample registered-H&E pixels) + Xenium cell data (`cells_partitioned_by_annotation.csv` + optional Seurat RDS)
+**Output:** Molecular validation figures
+
+This is the paper's main novelty — proving that AI-flagged regions have the expected molecular signature.
+
+> [!NOTE]
+> **Registration is now trivial.** Because we tile from the per-sample registered H&E, tile `(x, y)` coordinates are in the **same pixel frame** that `cells_partitioned_by_annotation.csv` uses for `x_centroid` / `y_centroid`. The risky H&E↔Xenium alignment step that was flagged in earlier revisions of this plan is resolved: for any predicted tile bounding box, cell membership is a direct `(x, y) ∈ box` test per donor.
+
+```
+  For each tile predicted as "airway_epithelial_remodeling":
+    1. Bounding box is already in the per-sample registered H&E pixel frame.
+    2. Intersect with cells_partitioned_by_annotation.csv rows for the same
+       `sample` (donor) where `x_centroid`,`y_centroid` fall inside the box.
+    3. Aggregate expression per predicted region (region-level, not cell-level)
+       from the corrected Seurat RDS or transcripts.csv:
+         - HIGH expected:  KRT5, KRT14, KRT6A, TP63
+         - LOW expected:   FOXJ1, MUC5AC, SCGB1A1
+    4. Compare to tiles predicted as "normal_airway" on the same donor:
+         - Wilcoxon rank-sum test (region-level)
+         - Spearman correlation between prediction confidence and marker expression
+    5. Figures:
+         - AI prediction overlay on the donor's registered H&E
+         - KRT5 expression heatmap on the same image
+         - Scatter: AI confidence vs. marker expression
+         - Violin plots: marker expression by predicted class
+```
+
+---
+
+## Execution Timeline
+
+### Phase 0: Source-Data Correctness (April 21) — 1 day
+
+| Task | Time | Dependency |
+|---|---|---|
+| Validate `sample_gsm_map.py` against annotation folder listing (45/45) | done | — |
+| Dry-run `download_registered_he.py` to confirm 42 of 45 donors resolve | done | — |
+| Download supervised cohort registered TIFFs (~30 GB) | 2–4 hrs | Network |
+| QC on 5 donors: run `overlay_remodeled_epithelium.py --samples …` and eyeball | 1 hr | Downloads complete |
+
+### Phase 1: Setup (April 14–16) — 3 days
+
+| Task | Time | Dependency |
+|---|---|---|
+| Request HuggingFace access (CONCH, UNI2-h, Virchow2) | 15 min | None |
+| Download OpenMidnight weights | 30 min | None |
+| Set up conda environment (`timm`, `torch`, `tifffile`, `shapely`, `huggingface_hub`) | 1 hr | None |
+| Rewrite `tile_extraction.py` to read per-sample registered TIFFs | done (Apr 21) | Phase 0 |
+| Run `python src/preprocessing/run_all.py --skip-download` to extract + QC tiles | 2 hrs | Script ready |
+| Inspect extracted tiles — quality, class balance, donor coverage | 1 hr | Tiles extracted |
+
+### Phase 2: Embedding + Training (April 17–20) — 4 days
+
+| Task | Time | Dependency |
+|---|---|---|
+| Write embedding extraction script (model-agnostic) | 3 hrs | Environment ready |
+| Extract OpenMidnight embeddings (start here — no access wait) | 1 hr | Tiles + OpenMidnight weights |
+| Extract CONCH embeddings (once approved) | 1 hr | HuggingFace approval |
+| Extract UNI2-h embeddings (once approved) | 1 hr | HuggingFace approval |
+| Extract Virchow2 embeddings (once approved) | 1 hr | HuggingFace approval |
+| Train classifiers (all 4 models) | 2 hrs | All embeddings |
+| CONCH zero-shot evaluation | 2 hrs | CONCH embeddings |
+| Generate comparison table + confusion matrices | 2 hrs | All classifiers trained |
+
+### Phase 3: Spatial Validation (April 21–23) — 3 days
+
+| Task | Time | Dependency |
+|---|---|---|
+| Locate and load IPF Xenium data | 2 hrs | Cluster access |
+| Sanity-check tile (x,y) ↔ `cells_partitioned_by_annotation.csv` lookup on 3 donors | 1 hr | Tiles extracted. (No full H&E↔Xenium registration needed — both live in the same pixel frame; we're just confirming the coordinate read.) |
+| Map tile coordinates to Xenium cell rows per donor | 2 hrs | Sanity check passed |
+| Compute region-level marker expression at predicted regions | 2 hrs | Coordinate mapping |
+| Statistical tests (Wilcoxon, Spearman) | 2 hrs | Expression data |
+| Generate spatial overlay figures | 4 hrs | All data ready |
+
+### Phase 4: Presentation (April 24–25) — 2 days
+
+| Task | Time |
+|---|---|
+| Build 5-6 slides for April 26 meeting | 4 hrs |
+| Email team with preliminary results | 30 min |
+| Prepare answers for anticipated questions | 1 hr |
+| Buffer for unexpected issues | remaining |
+
+---
+
+## Presentation Plan (April 26)
+
+6 slides:
+
+1. **Pipeline Architecture** — The 6-step pipeline diagram (Step 0 download → Step 5 spatial validation). "Here is how we go from GEO raw data to molecular validation."
+
+2. **Foundation Model Benchmark** — 4-model comparison table. "We evaluated 4 state-of-the-art tile encoders on 712 expert-annotated regions."
+
+3. **CONCH Zero-Shot Results** — Can a vision-language model detect remodeled epithelium with no training? Text query results + heatmaps.
+
+4. **Supervised Classification Results** — Per-class F1/AUROC across all 4 models. Which model best distinguishes remodeled epithelium from normal tissue?
+
+5. **Spatial Cross-Validation** — The money slide. AI-flagged remodeled regions show elevated KRT5/KRT14 and reduced FOXJ1/MUC5AC in Xenium data. Overlay figures.
+
+6. **Next Steps** — Pathologist review of `remodeled_epithelium` regions for squamous metaplasia sub-classification. BPD transfer. Cross-disease validation plan.
+
+---
+
+## What Happens After April 26
+
+### Short-term (May 2026)
+
+| Action | Dependency |
+|---|---|
+| Send pathologist annotation request (doc 5) to Lida Hariri | PI approval at April 26 meeting |
+| Pathologist reviews 10-15 `remodeled_epithelium` regions for squamous metaplasia | Hariri availability |
+| Apply best model to BPD H&E (zero training, transfer test) | April 26 results |
+| If transfer fails → request BPD sparse annotations from pathologist | BPD transfer results |
+
+### Medium-term (June–August 2026)
+
+| Action | Dependency |
+|---|---|
+| Cross-disease validation: COPD, CF, T21 (if H&E data available) | LungMAP data access |
+| Full Aim 2 niche characterization on validated regions | Aim 1 results + team coordination |
+| Multi-modal classifier (H&E embeddings + Xenium features) | Aim 2 results |
+| Paper draft: methods + Aim 1 results | All above |
+
+### Paper framing
+
+> **Not this:** "Benchmarking pathology foundation models for metaplasia detection"
+
+> **This:** "Paired computational pathology and spatial transcriptomics identifies epithelial remodeling states in chronic lung disease"
+
+The foundation model benchmark is a **methods component**, not the paper. The paper is about the biological insight: what H&E morphology + Xenium spatial data together reveal about lung remodeling across diseases.
+
+---
+
+## Risk Register
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| HuggingFace access delayed >48 hrs | Medium | Low | Start with OpenMidnight (open access). Pipeline works the same |
+| Too few `airway_epithelial_remodeling` polygons (~20 total across merged labels) | High | Medium | Already merged labels + added microscopic_honeycombing. If still too few, train binary: `airway_epithelial_remodeling` vs. `everything_else`. Report confidence intervals honestly |
+| 3 TMA5 donors have no registered H&E on GEO (`TILD028LA`, `TILD167LA`, `VUHD049`) | Confirmed | Low | Downloader marks them `"unavailable"` in the manifest and Step 1 skips them. Out of 45 donors, we lose 2 `airway_epithelial_remodeling` contributors (both in TMA5 less-affected) and one control — not catastrophic. Fallback if needed: request the TIFFs directly from the Banovich lab |
+| ~~Spatial registration fails (H&E ↔ Xenium coordinate mismatch)~~ | Resolved | — | Not a risk anymore: tile (x, y) is in the same pixel frame as `cells_partitioned_by_annotation.csv` (`x_centroid`, `y_centroid`) once we tile from the per-sample registered H&E |
+| Effective N is small despite large cell counts | High | Medium | Report results at polygon/donor level, not cell level. Use bootstrap CIs. Be transparent in the paper |
+| Classifier overfits (small donor count per class) | Medium | Medium | Donor-held-out CV catches this. Use strong regularization. Report confidence intervals |
+| CONCH zero-shot fails on metaplasia | Medium | Low | This is a FINDING, not a failure. "Zero-shot fails → supervised needed" is a valid result |
+| Team doesn't show progress at April 26 | High | Low | Your computational results are independently presentable. Advisor already supports this path |
+
+---
+
+## File Organization
+
+```
+LungMAP_Metaplasia/
+├── docs/
+│   ├── 1_Biology_and_Project_Explained.md     # Background reference
+│   ├── 2_Data_Explained.md                     # Data reference
+│   ├── 3_Research_Assessment_and_Strategy.md    # Strategic assessment
+│   ├── 4_Final_Project_Plan.md                 # Prior plan (superseded by this doc)
+│   ├── 5_Pathologist_Annotation_Request.md     # Ready to send to Hariri
+│   ├── 6_Foundation_Model_Comparison.md        # Model selection rationale
+│   └── 7_Final_Execution_Plan.md               # THIS DOCUMENT
+│
+├── data/
+│   ├── GSE250346/                              # IPF: TMAs + annotations
+│   └── GSE297945/                              # BPD: TMAs + lasso files
+│
+├── src/
+│   ├── preprocessing/
+│   │   ├── sample_gsm_map.py                   # Canonical folder ↔ GSM map
+│   │   ├── download_registered_he.py           # Step 0: grab per-sample TIFFs
+│   │   ├── tile_extraction.py                  # Step 1 (now uses per-sample TIFFs)
+│   │   ├── tile_qc.py                          # Tile QC (tissue/blur filter)
+│   │   ├── overlay_remodeled_epithelium.py     # Visual QA of annotations
+│   │   └── run_all.py                          # Orchestrator: Steps 0→…
+│   ├── embed_extraction.py                     # Step 2
+│   ├── train_classifier.py                     # Step 3
+│   ├── evaluate.py                             # Step 4
+│   └── spatial_validation.py                   # Step 5
+│
+├── data/GSE250346/registered_tifs/             # Step 0 output (per-sample H&E)
+│   └── download_manifest.json                  # ← 42 local, 3 unavailable
+├── tiles/                                      # Extracted tile images
+├── embeddings/                                 # .npy embedding files
+├── results/                                    # Metrics, figures
+└── Path2Mech/                                  # Original prototype
+```
+
+---
+
+## Summary
+
+| Question | Answer |
+|---|---|
+| What am I building? | A tile classifier trained on pathologist annotations using 4 foundation model embeddings, validated by spatial transcriptomics |
+| Which models? | CONCH, UNI2-h, Virchow2, OpenMidnight. That's it |
+| What training data? | 712 IPF polygons across **42** usable samples from the Banovich lab (3 of 45 donors have no registered H&E on GEO and are skipped automatically) |
+| How do I split? | By donor, not by tile |
+| What do I present April 26? | 4-model comparison + spatial cross-validation with Xenium markers |
+| What's the paper about? | Paired H&E + spatial transcriptomics reveals remodeling states in chronic lung disease |
+| What do I do today? | Request HuggingFace access. Download OpenMidnight. Write the tile extraction script |
