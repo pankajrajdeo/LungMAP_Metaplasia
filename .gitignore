@@ -36,6 +36,13 @@ hf_token*
 *.tif.gz
 *.tiff.gz
 *.gz
+*.rds
+*.tar
+
+# Molecular-validation downloads from GEO (large, reproducible)
+data/GSE250346/molecular_validation/
+data/GSE297945/molecular_validation/
+data/download_manifests/
 
 # Cells-to-annotation CSV (134 MB — exceeds GitHub 100 MB hard limit)
 data/GSE250346/GSE250346_HE_annotations/cells_partitioned_by_annotation.csv
@@ -82,4 +89,3 @@ embeddings_fullslide/
 predictions_fullslide/
 figures_fullslide/
 models/
-

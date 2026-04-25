@@ -1,17 +1,26 @@
 # GSE297945 Pipeline Tutorial
 
-> Updated 2026-04-24 to match the current local files and tile QC.
+> Updated 2026-04-25 to match the current local files and tile QC.
 
 ## What We Have
 
 GSE297945 is a neonatal lung Xenium dataset with two H&E SVS scans of a pediatric
 TMA. The biological cohort has 17 infant lung samples. The local folder contains
-the two SVS images, lasso coordinate CSVs, and cell stats files.
+the two SVS images, lasso coordinate CSVs, cell stats files, the processed
+Seurat RDS, and all 34 per-PDL sample transcript CSVs.
 
-The GEO README says the transcript files were distributed as sample-partitioned
-archives. Those transcript files are not currently present in the local
-`data/GSE297945/` folder, so the current runnable H&E step is morphology
-classification, not gene lookup.
+Transcript data is staged under:
+
+```text
+data/GSE297945/molecular_validation/
+├── GSE297945_final_complete_cniches_tniches_allsamples_2025_05_26.rds
+├── GSE297945_lasso_files.tar.gz
+└── transcripts/
+    └── GSM9002269_PDL001_slide1_transcripts.csv.gz ... GSM9002302_PDL017_slide2_transcripts.csv.gz
+```
+
+This means gene-level validation can be implemented next, but tile-level gene
+claims still require the unresolved Xenium-to-H&E registration step.
 
 ## Why We Tile Before Sample Assignment
 
@@ -83,8 +92,12 @@ The QC overlay legend:
 
 ## Current Stopping Point
 
-The tiling stage stops here. Embeddings and classifier inference should be run
-separately from this tile bank.
+The tiling, embedding, and three-model classifier inference stages have been run
+from this tile bank. Current BPD prediction outputs are under:
+
+```text
+outputs/BPD_GSE297945/whole_tma_inference/predictions/
+```
 
 Only one GSE297945 tiling script is now kept in `src/`:
 

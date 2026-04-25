@@ -278,6 +278,13 @@ GSE250346/
 │
 ├── RDS_README.txt             ← Documentation explaining all files
 │                                 (includes gene name correction table)
+├── registered_tifs/           ← 42 per-sample H&E images in the Xenium
+│                                 coordinate frame
+├── molecular_validation/      ← Focused validation download:
+│   ├── GSE250346_Seurat_GSE250346_CORRECTED_SEE_RDS_README_082024.rds
+│   ├── GSE250346_HE_annotations.tar.gz
+│   └── transcripts/           ← Six transcript CSVs for the 30
+│                                 high-confidence novel AER targets
 │
 └── GSE250346_HE_annotations/
     ├── cells_partitioned_by_annotation.csv    ← THE KEY FILE
@@ -316,6 +323,11 @@ GSE297945/
 │                                  replicate of Slide A.
 │
 ├── README.txt                 ← Documentation
+├── molecular_validation/
+│   ├── GSE297945_final_complete_cniches_tniches_allsamples_2025_05_26.rds
+│   ├── GSE297945_lasso_files.tar.gz
+│   └── transcripts/           ← All 34 per-PDL sample transcript CSVs
+│                                 (17 samples × 2 slides)
 │
 └── lasso_files/               ← NOT pathologist annotations!
     ├── PDL001_slide1_cell_stats.csv.gz    ← Boundaries separating
@@ -368,10 +380,10 @@ Here's the pipeline, file by file:
   │  → Epithelial lineage, Airway      │
   └────────┬───────────────────────────┘
            │
-           ▼  (LATER, on the cluster)
+           ▼
   ┌───────────────────────────────────┐
   │  Xenium transcript data           │  Molecular validation:
-  │  (on cluster)                     │  Are KRT5, KRT14 actually
+  │  (local pilot data + RDS)         │  Are KRT5, KRT14 actually
   │                                   │  elevated at those same
   │                                   │  coordinates?
   └───────────────────────────────────┘
@@ -383,7 +395,7 @@ Here's the pipeline, file by file:
 
 **2. Validating visually:** See if the AI's predictions match where the pathologist drew polygons. This tests accuracy.
 
-**3. Validating molecularly (later):** Check if AI-detected metaplasia regions actually have metaplasia gene markers (KRT5, KRT14 high; FOXJ1 low) in the Xenium spatial data. This is the molecular cross-validation that makes your paper novel.
+**3. Validating molecularly (next):** Check if AI-detected metaplasia regions actually have metaplasia gene markers (KRT5, KRT14 high; FOXJ1 low) in the Xenium spatial data. The focused IPF pilot transcript files and complete BPD sample-level transcript files are now local; the remaining work is coordinate-level overlay and, for BPD, validated Xenium-to-H&E registration.
 
 ---
 
