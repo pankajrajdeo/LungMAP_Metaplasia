@@ -6,22 +6,23 @@ polygons as ground truth.
 
 Why 448 @ 0.5 µm/px?
 --------------------
-All 7 benchmark models were trained at 0.5 µm/px (20×), confirmed against
+All 8 benchmark models were trained at 0.5 µm/px (20×), confirmed against
 the primary sources:
 
     Model         Native input   Training MPP   Reference
     -------------------------------------------------------------------------
     CONCH         448×448        0.5 µm/px      mahmoodlab/CONCH README
     CONCHv1.5     448×448        0.5 µm/px      MahmoodLab HF
-    UNI2-h        256×256        0.5 µm/px      MahmoodLab UNI2-h HF card
+    UNI2-h        224×224        0.5 µm/px      MahmoodLab UNI2-h HF card
     Virchow2      224×224        0.5 µm/px¹     Vorontsov et al. 2024 §5.1
     Prov-GigaPath 256×256        0.5 µm/px      Xu et al. Nature 2024
     H-optimus-1   224×224        0.5 µm/px      Bioptimus
     OpenMidnight  224×224        0.5 µm/px      Sophont / MedARC
+    GenBio-PathFM 224×224        0.5 µm/px      GenBio AI HF
 
     ¹ multi-magnification trained (5/10/20/40×), 0.5 MPP dominant.
 
-Extracting at 448×448 = the largest native size among all 7 → we always
+Extracting at 448×448 = the largest native size among all 8 → we always
 **downsample** to each model's input via LANCZOS and never upsample.
 Upsampling (the alternative: extract at 256, upscale to 448 for CONCH)
 is pure interpolation and destroys the VLM zero-shot alignment that the
@@ -31,7 +32,7 @@ FOV: 448 × 0.5 µm = 224 µm, big enough for whole airway cross-sections and
 honeycomb cysts while retaining cellular detail for CONCH's text queries.
 
 Override with ``--target-mpp`` (e.g. 1.0 for wider context) and
-``--tile-size`` if needed, but the defaults are calibrated to the 7-model
+``--tile-size`` if needed, but the defaults are calibrated to the 8-model
 benchmark.
 
 Why per-sample and not the TMA slide?
@@ -96,7 +97,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data" / "GSE250346"
 ANNOTATION_DIR = DATA_DIR / "GSE250346_HE_annotations"
 REGISTERED_DIR = DATA_DIR / "registered_tifs"
-TILES_DIR = PROJECT_ROOT / "tiles"
+TILES_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles_raw"
 
 TILE_SIZE = 448            # CONCH native; clean ×2 downsample to 224 for Virchow/Hopt/OpenM
 TARGET_MPP = 0.5           # µm/px. 20× — unanimous FM training MPP.
@@ -504,7 +505,7 @@ def main():
     p.add_argument("--target-mpp", type=float, default=TARGET_MPP,
                    help=f"Target microns/pixel for the output tiles "
                         f"(default: {TARGET_MPP} µm/px, ~20× — the training "
-                        f"MPP of all 7 benchmark FMs). Use 1.0 for ~10× "
+                        f"MPP of all 8 benchmark FMs). Use 1.0 for ~10× "
                         f"architectural context.")
     p.add_argument("--tile-size", type=int, default=TILE_SIZE,
                    help=f"Output tile side in pixels (default: {TILE_SIZE} — "

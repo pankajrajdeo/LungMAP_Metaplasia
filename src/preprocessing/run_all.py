@@ -23,9 +23,9 @@ Common options:
 
 Outputs:
     data/GSE250346/registered_tifs/    <- Step 0 output
-    tiles/                              <- Step 1 output
-    tiles_clean/                        <- Step 2 output (default embed input)
-    tiles_normalized/                   <- optional ablation output
+    outputs/IPF_GSE250346/training/tiles_raw/        <- Step 1 output
+    outputs/IPF_GSE250346/training/tiles/            <- Step 2 output (default embed input)
+    outputs/IPF_GSE250346/training/tiles_normalized/ <- optional ablation output
 """
 
 import argparse
@@ -73,7 +73,7 @@ def main():
                    help="Step 1 output resolution (µm/px). Default = tile_"
                         "extraction.py default (0.5 µm/px, ~20×).")
     p.add_argument("--min-overlap", type=float, default=None,
-                   help="Step 1 min polygon overlap (default: 0.6).")
+                   help="Step 1 min polygon overlap (default: 0.50).")
     args = p.parse_args()
 
     print("=" * 60)
@@ -128,8 +128,8 @@ def main():
         print("       Raw QC-passed tiles are the default model input.")
 
     print(f"\n{'=' * 60}\nPREPROCESSING COMPLETE\n{'=' * 60}")
-    final_dir = "tiles_normalized" if args.with_stain else "tiles_clean"
-    embeds_dir = "embeddings_20x_macenko" if args.with_stain else "embeddings_20x_raw"
+    final_dir = "outputs/IPF_GSE250346/training/tiles_normalized" if args.with_stain else "outputs/IPF_GSE250346/training/tiles"
+    embeds_dir = "outputs/IPF_GSE250346/training/embeddings_macenko" if args.with_stain else "outputs/IPF_GSE250346/training/embeddings"
     print(f"\nFinal tiles ready at: {PROJECT_ROOT / final_dir}")
     print("Next step:")
     print(f"  python src/embed_extraction.py <model_name> "

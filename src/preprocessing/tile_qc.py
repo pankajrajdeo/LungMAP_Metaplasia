@@ -11,8 +11,8 @@ Usage:
     conda activate lungmap
     python src/preprocessing/tile_qc.py [--dry-run]
 
-Reads:   tiles/<class>/*.png + tiles/metadata.csv
-Writes:  tiles_clean/<class>/*.png + tiles_clean/metadata.csv
+Reads:   outputs/IPF_GSE250346/training/tiles_raw/<class>/*.png + .../metadata.csv
+Writes:  outputs/IPF_GSE250346/training/tiles/<class>/*.png + .../metadata.csv
 """
 
 import os
@@ -32,8 +32,8 @@ from tqdm import tqdm
 # ──────────────────────────────────────────────
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-TILES_DIR = PROJECT_ROOT / "tiles"
-CLEAN_DIR = PROJECT_ROOT / "tiles_clean"
+TILES_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles_raw"
+CLEAN_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles"
 
 # QC thresholds
 MIN_MEAN_PIXEL = 20       # reject black/out-of-bounds tiles

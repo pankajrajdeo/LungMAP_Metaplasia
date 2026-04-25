@@ -8,7 +8,7 @@ the GEO file ``GSM{#}_{sample}_registered_HE.tif.gz`` (one per donor).
 This module provides:
 
 * ``SAMPLES``: list of ``SampleEntry`` records — one per pathologist-annotated
-  donor folder on disk (44 total across the 5 TMAs).
+  donor folder on disk (45 total across the 5 TMAs).
 * ``by_folder(name)``: look up a single entry by annotation folder name.
 * ``supplementary_url(entry, name)``: build the GEO FTP URL for a given
   filename (we use this to try a small list of candidate filenames per GSM,
@@ -26,6 +26,7 @@ Sources of truth:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +54,11 @@ class SampleEntry:
     def has_registered_he(self) -> bool:
         """False for the three TMA5 donors whose registered TIFF is not on GEO."""
         return self.folder not in SAMPLES_WITHOUT_REGISTERED_HE
+
+    @property
+    def subject_id(self) -> str:
+        """Biological subject ID for leakage-safe train/test grouping."""
+        return subject_id_for_folder(self.folder)
 
     @property
     def gsm_prefix_dir(self) -> str:
@@ -150,6 +156,21 @@ def by_folder(folder: str) -> SampleEntry:
     raise KeyError(f"No sample entry for folder {folder!r}")
 
 
+def subject_id_for_folder(folder: str) -> str:
+    """Collapse sample/core folder names to biological subjects.
+
+    IPF folders can represent multiple cores from one subject, such as
+    ``VUILD102LA`` / ``VUILD102MA`` or ``TILD117MF`` / ``TILD117LF`` /
+    ``TILD117MA2``. Healthy donors can also have lettered replicates, e.g.
+    ``VUHD116A`` / ``VUHD116B``. Classifier splits should group these together.
+    """
+    if folder.startswith(("VUILD", "TILD")):
+        return re.sub(r"(MA|LA|MF|LF)(\d*)$", "", folder)
+    if folder.startswith("VUHD"):
+        return re.sub(r"^(VUHD\d+)[A-Z]$", r"\1", folder)
+    return folder
+
+
 def local_registered_he_path(
     folder: str, root: Path, filename: str | None = None
 ) -> Path:
@@ -190,14 +211,15 @@ if __name__ == "__main__":
     args = p.parse_args()
 
     if args.show:
-        print(f"{'folder':15s}  {'GSM':12s}  TMA  status    candidates")
-        print("-" * 72)
+        print(f"{'folder':15s}  {'subject':12s}  {'GSM':12s}  TMA  status    candidates")
+        print("-" * 86)
         for s in SAMPLES:
             cands = ",".join(s.candidate_filenames)
-            print(f"{s.folder:15s}  {s.gsm:12s}  {s.tma:3d}  "
+            print(f"{s.folder:15s}  {s.subject_id:12s}  {s.gsm:12s}  {s.tma:3d}  "
                   f"{s.status:8s}  {cands}")
         print()
-        print(f"Total: {len(SAMPLES)} samples")
+        print(f"Total: {len(SAMPLES)} samples, "
+              f"{len({s.subject_id for s in SAMPLES})} subjects")
 
     print("Consistency check vs annotation directory:")
     drift = validate_against_disk(args.annotation_root)

@@ -1,12 +1,17 @@
 # LungMAP Metaplasia
 
+> [!NOTE]
+> 🤖 **Developing with AI Assistants?** Please review our [AGENTS.md](AGENTS.md) directive file for strict constraints on directory modularity, code syntax conventions, and compute environments before modifying the codebase.
+
 Tile-level classification of IPF histology patterns (fibrotic remodeling, airway
 epithelial remodeling, preserved alveoli, normal airway) from expert-annotated
 H&E whole-slide images, with downstream spatial validation against Xenium
 transcriptomics.
 
-**Cohort:** GSE250346 · 45 IPF donors · 712 pathologist polygons across 25
-tissue types → consolidated to 4 supervised classes · ~265 polygons in-class.
+**Cohort:** GSE250346 · 45 annotated sample folders / 35 biological subjects ·
+712 pathologist polygons across 25 tissue types → consolidated to 4 supervised
+classes. Current coordinate-correct run: 42 usable folders / 32 subjects, 177
+tile-yielding polygons.
 
 **Input:** per-sample registered H&E TIFFs (one per donor, aligned to the
 pathologist GeoJSON pixel frame). 42/45 donors have a published registered
@@ -25,9 +30,9 @@ Source of truth: [`docs/7_Final_Execution_Plan.md`](docs/7_Final_Execution_Plan.
 ```
 Step 0  src/preprocessing/download_registered_he.py  → per-sample TIFFs
 Step 1  src/preprocessing/tile_extraction.py         → 448×448 tiles @ 0.5 µm/px
-Step 2  src/embed_extraction.py                      → 7× FM embeddings
-Step 3  src/classifier_training.py                   → tile-level classifiers
-Step 4  evaluation (to be written)
+Step 2  src/embed_extraction.py                      → 8× FM embeddings
+Step 3  src/classifier_training.py                   → subject-held-out probes
+Step 4  evaluation                                  → benchmark + OOF predictions
 Step 5  spatial validation vs Xenium (to be written)
 ```
 
@@ -39,8 +44,17 @@ python src/preprocessing/run_all.py --cohort all
 
 Step 2 (embedding extraction) has both a local CLI and a Colab GPU notebook:
 
-- **Local:** `python src/embed_extraction.py all --tiles-dir tiles_clean --embeds-dir embeddings_20x_raw`
-- **Colab (GPU):** [`notebooks/embed_extraction_colab.ipynb`](notebooks/embed_extraction_colab.ipynb) — mounts Drive, copies `tiles_clean/` to local SSD, reads `HF_TOKEN` from Colab secrets, runs all 7 foundation models, writes `*_embeddings.npy` + `labels.npy` + `embedding_metadata.csv` back to Drive.
+- **Local:** `python src/embed_extraction.py all --tiles-dir outputs/IPF_GSE250346/training/tiles --embeds-dir outputs/IPF_GSE250346/training/embeddings`
+- **Colab (GPU):** [`notebooks/embed_extraction_colab.ipynb`](notebooks/embed_extraction_colab.ipynb) — mounts Drive, copies `outputs/IPF_GSE250346/training/tiles/` to local SSD, reads `HF_TOKEN` from Colab secrets, runs all 8 foundation models, writes `*_embeddings.npy` + `labels.npy` + `embedding_metadata.csv` back to Drive.
+
+Step 3 (subject-held-out classifier benchmark) uses existing embeddings:
+
+```bash
+python src/classifier_training.py \
+  --embeds-dir outputs/IPF_GSE250346/training/embeddings \
+  --results-dir outputs/IPF_GSE250346/training/results_cv \
+  --level both
+```
 
 ---
 
@@ -73,5 +87,10 @@ The following are **not** committed (too large, or derivable):
 
 ## Status
 
-Ready to execute Phases 0–2. Gated access still pending for some HuggingFace
-foundation model repos (see plan doc, risk register).
+Current local run (April 22, 2026):
+
+- 42/45 registered H&E TIFFs are local; `TILD028LA`, `TILD167LA`, and `VUHD049` are unavailable on GEO.
+- `outputs/IPF_GSE250346/training/tiles/metadata.csv` contains 2,534 QC-passed tiles from 177 in-class polygons.
+- All eight embedding matrices exist in `outputs/IPF_GSE250346/training/embeddings/`.
+- Subject-held-out benchmark results are in `outputs/IPF_GSE250346/training/results_cv/`; best polygon-level model is `H-optimus-1` with balanced accuracy `0.8799 ± 0.0487` and airway-remodeling F1 `0.7167 ± 0.1701`.
+- Xenium validation is deferred until the corrected expression/cell mapping files are staged locally.

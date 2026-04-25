@@ -8,7 +8,7 @@ Saves outputs as .npy matrices.
 Usage:
     conda activate lungmap
     python src/embed_extraction.py <model_name> \\
-        --tiles-dir tiles_clean --embeds-dir embeddings_20x_raw
+        --tiles-dir outputs/IPF_GSE250346/training/tiles --embeds-dir outputs/IPF_GSE250346/training/embeddings
 
 Per-model input coverage (input tiles arrive at 448×448; each model's transform
 resizes to its native input):
@@ -22,10 +22,13 @@ resizes to its native input):
     Prov-GigaPath 256 short→224  LANCZOS+center    ImageNet mean/std (matches demo)
     H-optimus-1   224×224        2.00×  BILINEAR   Bioptimus custom mean/std
     OpenMidnight  224×224        2.00×  BILINEAR   ImageNet mean/std
+    GenBio-PathFM 224×224        2.00×  BILINEAR   Custom pathology mean/std
 
-All 7 models were pretrained at 0.5 µm/px (20x equivalent), which is our Step 1
+All 8 models were pretrained at 0.5 µm/px (20x equivalent), which is our Step 1
 TARGET_MPP. No model is fed an upsampled image.
 """
+
+from __future__ import annotations
 
 import os
 import sys
@@ -45,12 +48,13 @@ from huggingface_hub import login
 # ──────────────────────────────────────────────
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TILES_DIR = PROJECT_ROOT / "tiles_clean"
-MODELS_DIR = PROJECT_ROOT / "models"
-EMBEDS_DIR = PROJECT_ROOT / "embeddings_20x_raw"   # tiles are now 448@0.5 MPP (~20x)
+TILES_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles"
+MODELS_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "models"
+EMBEDS_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "embeddings"   # tiles are now 448@0.5 MPP (~20x)
 
 # Fallback token if env var not set
 HF_TOKEN = os.environ.get("HF_TOKEN")
+_HF_LOGIN_ATTEMPTED = False
 
 # ──────────────────────────────────────────────
 # Helper Functions
@@ -62,6 +66,16 @@ def resolve_project_path(path_arg: str | Path) -> Path:
     if path.is_absolute():
         return path
     return PROJECT_ROOT / path
+
+
+def ensure_hf_login() -> None:
+    """Authenticate with Hugging Face once per process if a token is available."""
+    global _HF_LOGIN_ATTEMPTED
+    if _HF_LOGIN_ATTEMPTED:
+        return
+    _HF_LOGIN_ATTEMPTED = True
+    if HF_TOKEN:
+        login(token=HF_TOKEN)
 
 
 def load_tiles_and_metadata(tiles_dir: Path):
@@ -97,6 +111,8 @@ def get_model_and_transform(model_name: str, device: str):
     import torch
     import torchvision.transforms as T
     import timm
+
+    ensure_hf_login()
     
     # Define common transforms for standard timm models
     imagenet_mean = (0.485, 0.456, 0.406)
@@ -221,6 +237,22 @@ def get_model_and_transform(model_name: str, device: str):
                 std=(0.211883, 0.230117, 0.177517)
             )
         ])
+
+    elif model_name == "GenBio-PathFM":
+        # GenBio-PathFM (GenBio AI, 1.1B params, JEDI pretrained)
+        # Uses HuggingFace AutoModel with custom code — NOT a timm model.
+        from transformers import AutoModel
+        model = AutoModel.from_pretrained(
+            "genbio-ai/genbio-pathfm", trust_remote_code=True)
+        transform = T.Compose([
+            T.Resize((224, 224)),
+            T.ToTensor(),
+            T.Normalize(
+                mean=(0.697, 0.575, 0.728),
+                std=(0.188, 0.240, 0.187)
+            )
+        ])
+
     else:
         raise ValueError(f"Unknown model: {model_name}")
     
@@ -233,7 +265,7 @@ def get_model_and_transform(model_name: str, device: str):
 # Main execution
 # ──────────────────────────────────────────────
 
-ALL_MODELS = ["CONCH", "CONCHv1_5", "UNI2-h", "Virchow2", "OpenMidnight", "GigaPath", "H-optimus-1"]
+ALL_MODELS = ["CONCH", "CONCHv1_5", "UNI2-h", "Virchow2", "OpenMidnight", "GigaPath", "H-optimus-1", "GenBio-PathFM"]
 
 def run_single_model(
     model_name: str,
@@ -325,7 +357,8 @@ def run_single_model(
         "Virchow2": "paige-ai/Virchow2",
         "OpenMidnight": "SophontAI/OpenMidnight",
         "GigaPath": "prov-gigapath/prov-gigapath",
-        "H-optimus-1": "bioptimus/H-optimus-1"
+        "H-optimus-1": "bioptimus/H-optimus-1",
+        "GenBio-PathFM": "genbio-ai/genbio-pathfm"
     }
     
     repo_name = model_repo_map.get(model_name)
@@ -347,9 +380,9 @@ def main():
                         help="Model name or 'all' to run every model sequentially")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--tiles-dir", default=str(TILES_DIR),
-                        help="Tile directory containing metadata.csv (default: tiles_clean)")
+                        help="Tile directory containing metadata.csv (default: outputs/IPF_GSE250346/training/tiles)")
     parser.add_argument("--embeds-dir", default=str(EMBEDS_DIR),
-                        help="Output directory for embeddings (default: embeddings_10x_raw)")
+                        help="Output directory for embeddings (default: outputs/IPF_GSE250346/training/embeddings)")
     parser.add_argument("--force", action="store_true",
                         help="Overwrite existing embeddings for the selected model(s)")
     args = parser.parse_args()
@@ -363,7 +396,7 @@ def main():
     
     if args.model == "all":
         print("=" * 60)
-        print("SEQUENTIAL EXTRACTION: ALL 7 MODELS")
+        print("SEQUENTIAL EXTRACTION: ALL 8 MODELS")
         print("=" * 60)
         print(f"Tiles dir:  {tiles_dir}")
         print(f"Embeds dir: {embeds_dir}")

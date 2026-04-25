@@ -75,3 +75,11 @@ Path2Mech/
 
 # --- Jupyter / notebooks ---
 *.ipynb_checkpoints
+
+# Deployment pipeline
+tiles_fullslide/
+embeddings_fullslide/
+predictions_fullslide/
+figures_fullslide/
+models/
+

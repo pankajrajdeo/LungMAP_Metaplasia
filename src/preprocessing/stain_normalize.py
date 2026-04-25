@@ -5,7 +5,7 @@ Normalizes all QC-passed tiles to a consistent H&E staining appearance
 using the Macenko method via torchstain.
 
 This is not the default model input path. For the main classifier, use raw
-QC-passed tiles from tiles_clean/. Run this script only for a raw-vs-Macenko
+QC-passed tiles from outputs/IPF_GSE250346/training/tiles/. Run this script only for a raw-vs-Macenko
 ablation because a single-reference normalization can distort model inputs and
 does not remove all donor/TMA effects.
 
@@ -13,7 +13,7 @@ Usage:
     conda activate lungmap
     python src/preprocessing/stain_normalize.py [--reference PATH]
 
-Reads:   tiles_clean/<class>/*.png + tiles_clean/metadata.csv
+Reads:   outputs/IPF_GSE250346/training/tiles/<class>/*.png + .../metadata.csv
 Writes:  tiles_normalized/<class>/*.png + tiles_normalized/metadata.csv
 
 Dependencies:
@@ -37,8 +37,8 @@ from tqdm import tqdm
 # ──────────────────────────────────────────────
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-CLEAN_DIR = PROJECT_ROOT / "tiles_clean"
-NORM_DIR = PROJECT_ROOT / "tiles_normalized"
+CLEAN_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles"
+NORM_DIR = PROJECT_ROOT / "outputs" / "IPF_GSE250346" / "training" / "tiles_normalized"
 
 
 # ──────────────────────────────────────────────
@@ -91,7 +91,7 @@ def main():
     parser.add_argument("--reference", type=str, default=None,
                         help="Path to a specific reference tile image")
     parser.add_argument("--input-dir", type=str, default=None,
-                        help="Input tile directory (default: tiles_clean/)")
+                        help="Input tile directory (default: outputs/IPF_GSE250346/training/tiles/)")
     args = parser.parse_args()
     
     print("=" * 60)
