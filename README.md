@@ -1,54 +1,161 @@
 # LungMAP Metaplasia
 
-> [!NOTE]
-> 🤖 **Developing with AI Assistants?** Please review our [AGENTS.md](AGENTS.md) directive file for strict constraints on directory modularity, code syntax conventions, and compute environments before modifying the codebase.
+Code for tile-level computational pathology analysis of LungMAP spatial lung
+datasets. The project trains and evaluates morphology classifiers on registered
+H&E images, then connects predicted histology regions back to Xenium spatial
+transcriptomics for molecular validation.
 
-Tile-level classification of IPF histology patterns (fibrotic remodeling, airway
-epithelial remodeling, preserved alveoli, normal airway) from expert-annotated
-H&E whole-slide images, with downstream spatial validation against Xenium
-transcriptomics.
+The repository is intentionally code/docs only. Raw whole-slide images,
+registered H&E TIFFs, Xenium transcript tables, RDS files, tiles, embeddings,
+model checkpoints, predictions, and generated figures are not tracked in Git.
 
-**Cohort:** GSE250346 · 45 annotated sample folders / 35 biological subjects ·
-712 pathologist polygons across 25 tissue types → consolidated to 4 supervised
-classes. Current coordinate-correct run: 42 usable folders / 32 subjects, 177
-tile-yielding polygons.
+## Project Scope
 
-**Input:** per-sample registered H&E TIFFs (one per donor, aligned to the
-pathologist GeoJSON pixel frame). 42/45 donors have a published registered
-TIFF on GEO; the remaining 3 TMA5 donors are flagged in
-`src/preprocessing/sample_gsm_map.py`.
+The current workflow focuses on two public LungMAP-related cohorts:
 
-**Foundation models (frozen):** CONCH, CONCHv1.5, UNI2-h, Virchow2,
-OpenMidnight, Prov-GigaPath, H-optimus-1, GenBio-PathFM — all trained at
-0.5 µm/px (20×).
+| Cohort | Dataset | Role |
+|---|---|---|
+| Adult IPF | `GSE250346` | Primary supervised training and IPF molecular validation |
+| Pediatric BPD | `GSE297945` | Cross-disease deployment and BPD molecular validation |
 
----
+For the IPF cohort, expert-drawn H&E annotation polygons are consolidated into
+four supervised classes:
 
-## Pipeline
+- `normal_airway`
+- `preserved_alveoli`
+- `fibrotic_remodeling`
+- `airway_epithelial_remodeling`
 
-Source of truth: [`docs/7_Final_Execution_Plan.md`](docs/7_Final_Execution_Plan.md).
+Foundation-model embeddings are extracted from H&E tiles and used to train
+lightweight classifier heads. Downstream validation maps tile predictions into
+the Xenium coordinate frame to quantify marker enrichment.
 
+## Repository Layout
+
+```text
+src/
+  preprocessing/
+    download_registered_he.py     # download published registered H&E TIFFs
+    tile_extraction.py            # extract supervised IPF tiles from polygons
+    tile_qc.py                    # artifact and tissue-fraction QC
+    tissue_mask_qc.py             # geometric edge-risk annotation
+    sample_gsm_map.py             # sample/GSM/registered-H&E mapping
+  embed_extraction.py             # frozen foundation-model embeddings
+  classifier_training.py          # subject-held-out classifier benchmark
+  final_model_training.py         # final calibrated model training
+  full_tissue_tiling.py           # full registered-H&E tiling
+  full_tissue_inference.py        # full-tissue inference
+  prediction_overlay.py           # IPF prediction overlays
+  validate_xenium_signatures.py   # IPF Xenium transcript validation
+  bpd_tile_registration.py        # BPD lasso/Xenium-to-SVS registration
+  bpd_molecular_validation.py     # BPD marker enrichment validation
+notebooks/
+  embed_extraction_colab.ipynb    # GPU embedding extraction
+  remote_embedding_api_colab.ipynb
+docs/
+  project notes, execution plans, and biological interpretation
+AGENTS.md                        # agent/development constraints
 ```
-Step 0  src/preprocessing/download_registered_he.py  → per-sample TIFFs
-Step 1  src/preprocessing/tile_extraction.py         → 448×448 tiles @ 0.5 µm/px
-Step 2  src/embed_extraction.py                      → 8× FM embeddings
-Step 3  src/classifier_training.py                   → subject-held-out probes
-Step 4  evaluation                                  → benchmark + OOF predictions
-Step 5  spatial validation vs Xenium (to be written)
+
+Generated assets should be written under the dataset-scoped `outputs/`
+hierarchy used by the scripts, for example:
+
+```text
+outputs/IPF_GSE250346/training/tiles/
+outputs/IPF_GSE250346/training/embeddings/
+outputs/IPF_GSE250346/full_tissue_inference/
+outputs/BPD_GSE297945/whole_tma_inference/
+outputs/BPD_GSE297945/molecular_validation/
 ```
 
-Run the preprocessing end-to-end:
+## Data Policy
+
+Do not commit data or generated analysis artifacts. The `.gitignore` excludes:
+
+- `data/`
+- `outputs/`
+- `misc/`
+- raw slides: `.svs`, `.ndpi`, `.tif`, `.tiff`, OME-TIFF
+- Xenium/molecular assets: `.rds`, `.h5`, `.h5ad`, compressed archives
+- generated tiles, embeddings, predictions, figures, logs, and model weights
+
+Expected local data locations:
+
+```text
+data/GSE250346/
+  GSE250346_HE_annotations/
+  registered_tifs/
+  molecular_validation/
+
+data/GSE297945/
+  lasso_files/
+  molecular_validation/
+```
+
+The scripts create missing output directories as needed. Keep the folder layout
+consistent because coordinate-frame assumptions are dataset-specific.
+
+## Environment
+
+Python 3.10+ is recommended.
+
+Core dependencies used across the pipeline:
 
 ```bash
-python src/preprocessing/run_all.py --cohort all
+pip install numpy pandas pillow tifffile shapely scikit-learn scipy matplotlib seaborn tqdm joblib requests
 ```
 
-Step 2 (embedding extraction) has both a local CLI and a Colab GPU notebook:
+Embedding extraction also requires PyTorch and model-specific packages:
 
-- **Local:** `python src/embed_extraction.py all --tiles-dir outputs/IPF_GSE250346/training/tiles --embeds-dir outputs/IPF_GSE250346/training/embeddings`
-- **Colab (GPU):** [`notebooks/embed_extraction_colab.ipynb`](notebooks/embed_extraction_colab.ipynb) — mounts Drive, copies `outputs/IPF_GSE250346/training/tiles/` to local SSD, reads `HF_TOKEN` from Colab secrets, runs all 8 foundation models, writes `*_embeddings.npy` + `labels.npy` + `embedding_metadata.csv` back to Drive.
+```bash
+pip install torch torchvision timm transformers huggingface_hub
+```
 
-Step 3 (subject-held-out classifier benchmark) uses existing embeddings:
+Some foundation models are gated or require Hugging Face authentication. Set
+`HF_TOKEN` in your shell or notebook environment when running embedding jobs.
+Heavy embedding jobs should run on a GPU-backed machine or Colab, not local CPU.
+
+## Workflow
+
+### 1. Download Registered IPF H&E
+
+The IPF pathologist polygons are in the per-sample registered-H&E coordinate
+frame, not the multi-sample TMA slide frame. Start from the registered H&E TIFFs:
+
+```bash
+python src/preprocessing/download_registered_he.py --cohort all
+```
+
+This writes TIFFs under `data/GSE250346/registered_tifs/`, which is ignored by
+Git.
+
+### 2. Extract Supervised Tiles
+
+```bash
+python src/preprocessing/tile_extraction.py
+python src/preprocessing/tile_qc.py
+```
+
+Default outputs are under:
+
+```text
+outputs/IPF_GSE250346/training/tiles_raw/
+outputs/IPF_GSE250346/training/tiles/
+```
+
+### 3. Extract Foundation-Model Embeddings
+
+GPU execution is strongly preferred:
+
+```bash
+python src/embed_extraction.py all \
+  --tiles-dir outputs/IPF_GSE250346/training/tiles \
+  --embeds-dir outputs/IPF_GSE250346/training/embeddings
+```
+
+For Colab, use `notebooks/embed_extraction_colab.ipynb`.
+
+### 4. Train and Evaluate Classifiers
 
 ```bash
 python src/classifier_training.py \
@@ -57,86 +164,52 @@ python src/classifier_training.py \
   --level both
 ```
 
----
-
-## Repo layout
-
-```
-docs/                   project plan, dataset docs, progress reports
-src/preprocessing/      Step 0 (download) + Step 1 (tiling) + QA overlays
-src/embed_extraction.py Step 2 (foundation model embeddings)
-src/classifier_training.py Step 3 (classifier head training)
-data/GSE250346/         annotations (GeoJSONs) + download manifest
-  └─ registered_tifs/   target dir for Step 0 (gitignored, ~30–60 GB when populated)
-```
-
----
-
-## Data not in this repo
-
-The following are **not** committed (too large, or derivable):
-
-| Artifact | Size | How to get it |
-|---|---|---|
-| `cells_partitioned_by_annotation.csv` | 134 MB | GEO GSE250346 supplementary |
-| `IPFTMA[1-5].svs.tiff` | ~3–6 GB each | GEO GSE250346 supplementary |
-| Per-sample `*_registered_HE.tif` | ~500 MB × 42 | `python src/preprocessing/download_registered_he.py` |
-| Xenium spatial data (IPF/BPD) | — | cluster / GEO |
-| Tiles, embeddings, classifier checkpoints | — | regenerate via `src/` scripts |
-
-Tiered molecular-validation downloads are handled by:
+### 5. Run Full-Tissue Inference
 
 ```bash
-# First-pass IPF validation for the 30 high-confidence novel AER tiles.
-python src/download_xenium_validation_data.py --tier ipf-pilot
-
-# Representative IPF add-on covering all 4 classes and all 10 source labels.
-python src/download_xenium_validation_data.py --tier ipf-representative
-
-# Full IPF four-class validation assets for all 42 tiled samples.
-python src/download_xenium_validation_data.py --tier ipf-full
-
-# BPD processed RDS + lasso files; excludes transcript/slide/RAW tars.
-python src/download_xenium_validation_data.py --tier bpd
-
-# BPD per-PDL sample transcript CSVs for gene-level validation.
-python src/download_xenium_validation_data.py --tier bpd-samples
-
-# Optional full slide-level Xenium Explorer outputs for BPD registration work.
-python src/download_xenium_validation_data.py --tier bpd-slides
-
-# Optional raw BPD archive only if per-sample raw transcripts are needed.
-python src/download_xenium_validation_data.py --tier bpd-raw
-
-# Resolve URLs and sizes without downloading.
-python src/download_xenium_validation_data.py --tier ipf-full --tier bpd --dry-run
+python src/full_tissue_tiling.py
+python src/final_model_training.py
+python src/full_tissue_inference.py
+python src/prediction_overlay.py
 ```
 
-Downloaded molecular assets are written under `data/GSE250346/molecular_validation/`
-or `data/GSE297945/molecular_validation/` and are gitignored.
+### 6. Validate Against Xenium
 
----
+Download only the molecular-validation tier you need:
 
-## Status
+```bash
+python src/download_xenium_validation_data.py --tier ipf-pilot
+python src/download_xenium_validation_data.py --tier ipf-representative
+python src/download_xenium_validation_data.py --tier bpd
+python src/download_xenium_validation_data.py --tier bpd-samples
+```
 
-Current local run (April 25, 2026):
+Then run the validation scripts:
 
-- 42/45 registered H&E TIFFs are local; `TILD028LA`, `TILD167LA`, and `VUHD049` are unavailable on GEO.
-- `outputs/IPF_GSE250346/training/tiles/metadata.csv` contains 2,534 QC-passed tiles from 177 in-class polygons.
-- All eight embedding matrices exist in `outputs/IPF_GSE250346/training/embeddings/`.
-- Subject-held-out benchmark results are in `outputs/IPF_GSE250346/training/results_cv/`; best polygon-level model is `H-optimus-1` with balanced accuracy `0.8799 ± 0.0487` and airway-remodeling F1 `0.7167 ± 0.1701`.
-- Focused IPF Xenium pilot assets are staged locally under
-  `data/GSE250346/molecular_validation/`: the six transcript CSVs covering the
-  30 high-confidence novel AER tiles, the corrected Seurat RDS, and HE
-  annotations.
-- The representative IPF raw-transcript add-on is staged locally under
-  `data/GSE250346/molecular_validation/transcripts/`: six additional transcript
-  CSVs covering all 4 collapsed classes and all 10 source pathologist labels
-  without downloading all 42 IPF samples.
-- BPD molecular-validation assets are staged locally under
-  `data/GSE297945/molecular_validation/`: processed RDS, lasso archive, and all
-  34 per-PDL sample transcript CSVs. The optional BPD full-slide Xenium Explorer
-  tarballs and `GSE297945_RAW.tar` remain deferred.
-- The remaining large optional molecular download is `--tier ipf-full` if full
-  IPF transcript-overlay validation is needed for all 42 tiled samples, not
-  just the pilot plus representative samples.
+```bash
+python src/validate_xenium_signatures.py
+python src/bpd_tile_registration.py
+python src/bpd_molecular_validation.py
+```
+
+## Coordinate-Frame Notes
+
+For IPF, supervised tiling must use per-sample registered H&E TIFFs. The
+multi-sample TMA `.svs.tiff` files are not compatible with the GeoJSON polygon
+coordinates.
+
+For BPD, the lasso files and transcript coordinates are mapped onto whole-TMA
+SVS pixel space using the transform logic in `src/bpd_tile_registration.py`.
+
+When moving metadata between machines, do not trust absolute file paths. Rebase
+tile paths using the local output root before running embedding or inference
+steps.
+
+## Development Notes
+
+- Use `matplotlib.use("Agg")` in non-interactive visualization scripts.
+- Keep generated artifacts under `outputs/<dataset>/<phase>/`.
+- Do not read entire gigapixel slides into RAM unless the file is explicitly
+  small enough; prefer chunked reads, `tifffile`, and memory maps.
+- Keep notebooks aligned with script path defaults when changing output layout.
+- Review `AGENTS.md` before making pipeline-level changes.

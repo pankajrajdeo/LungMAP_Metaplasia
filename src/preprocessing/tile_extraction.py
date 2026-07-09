@@ -44,7 +44,7 @@ coordinates are **not** compatible with the multi-sample TMA slides
 (``IPFTMA{n}.svs.tiff``). An earlier version of this script read tiles from
 the TMA slides with polygon coordinates from the registered frame and was
 therefore silently cropping the wrong regions. See ``docs/7_Final_Execution_Plan.md``
-section "Coordinate-frame correction" for the full history.
+(and its link to the archived plan) for the coordinate-frame correction history.
 
 Prerequisites
 -------------

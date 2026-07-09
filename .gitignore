@@ -1,10 +1,17 @@
-# --- OS / editor junk ---
+# ---------------------------------------------------------------------------
+# Local operating-system and editor files
+# ---------------------------------------------------------------------------
 .DS_Store
 Thumbs.db
 *.swp
+*.swo
 *~
+.idea/
+.vscode/
 
-# --- Python ---
+# ---------------------------------------------------------------------------
+# Python environments, caches, and test/build artifacts
+# ---------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -13,12 +20,20 @@ __pycache__/
 .venv/
 venv/
 env/
+ENV/
 .ipynb_checkpoints/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
 
-# --- Secrets / credentials ---
+# ---------------------------------------------------------------------------
+# Secrets and machine-local credentials
+# ---------------------------------------------------------------------------
 .env
 .env.*
 *.env
@@ -26,66 +41,67 @@ hf_token*
 .hf_token
 *credentials*
 *.pem
+*.key
+*.crt
 
-# --- Large / generated data (never commit) ---
-# Raw slides and their compressed archives
+# ---------------------------------------------------------------------------
+# Project data and generated workflow outputs
+#
+# This GitHub repo is code/docs only. Raw slides, registered H&E TIFFs,
+# Xenium molecular assets, tiles, embeddings, predictions, model checkpoints,
+# and figures are reproducible or externally sourced and must stay local.
+# ---------------------------------------------------------------------------
+data/
+outputs/
+misc/
+logs/
+
+tiles/
+tiles_clean/
+tiles_normalized/
+tiles_fullslide/
+embeddings*/
+embeddings_fullslide/
+predictions_fullslide/
+figures_fullslide/
+models/
+
+# Large pathology / molecular / ML file types
 *.svs
 *.ndpi
+*.ome.tif
+*.ome.tiff
 *.tif
 *.tiff
 *.tif.gz
 *.tiff.gz
 *.gz
-*.rds
 *.tar
-
-# Molecular-validation downloads from GEO (large, reproducible)
-data/GSE250346/molecular_validation/
-data/GSE297945/molecular_validation/
-data/download_manifests/
-
-# Cells-to-annotation CSV (134 MB — exceeds GitHub 100 MB hard limit)
-data/GSE250346/GSE250346_HE_annotations/cells_partitioned_by_annotation.csv
-
-# Downloaded per-sample registered H&E TIFFs (Step 0 output, ~30–60 GB)
-data/GSE250346/registered_tifs/*.tif
-data/GSE250346/registered_tifs/*.tiff
-data/GSE250346/registered_tifs/*.tif.gz
-data/GSE250346/registered_tifs/*.tiff.gz
-
-# Derived image products under data/ (regenerated from source TIFFs + annotations)
-data/GSE250346/overlays/
-data/**/*.png
-data/**/*.jpg
-data/**/*.jpeg
-# …but keep any GeoJSON, CSV, JSON under data/ that is tracked (polygons, manifests).
-
-# Pipeline outputs (can be regenerated from code + raw data)
-tiles/
-tiles_clean/
-tiles_normalized/
-embeddings*/
-models/
-outputs/
-logs/
-*.log
+*.tar.gz
+*.zip
+*.rds
+*.h5
+*.h5ad
+*.loom
+*.npy
+*.npz
+*.pkl
+*.joblib
 *.pt
 *.pth
 *.ckpt
 *.bin
 *.safetensors
 
-# --- Tooling / vendored third-party (tracked separately or not needed) ---
+# Generated media products. Keep intentional documentation images only if
+# explicitly force-added after review.
+*.log
+*.tmp
+*.bak
+
+# ---------------------------------------------------------------------------
+# Tooling / vendored third-party folders
+# ---------------------------------------------------------------------------
 node_modules/
 pptx-skill/
 Path2Mech/
-
-# --- Jupyter / notebooks ---
-*.ipynb_checkpoints
-
-# Deployment pipeline
-tiles_fullslide/
-embeddings_fullslide/
-predictions_fullslide/
-figures_fullslide/
-models/
